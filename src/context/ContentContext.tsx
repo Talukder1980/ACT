@@ -69,15 +69,15 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     logoSrc: TRUST_LOGO_SRC,
     membershipFeeBDT: MEMBERSHIP_FEE_BDT,
     taxExemptSRO: "SRO No. 192-Law/Income Tax/2023",
-    trustDeedReg: "TR-4821",
-    regNumber: "TR-4821",
-    hotlinePhone: "+880 1711-000000",
-    phone: "+880 1711-000000",
+    trustDeedReg: "ACT-07",
+    regNumber: "ACT-07",
+    hotlinePhone: "09617401208",
+    phone: "09617401208",
     contactEmail: "info@afzalcharitabletrust.org.bd",
     email: "info@afzalcharitabletrust.org.bd",
     supportGmail: "support.afzaltrust@gmail.com",
-    hqAddress: "48/A Kazi Nazrul Islam Avenue, Dhaka-1215, Bangladesh",
-    address: "48/A Kazi Nazrul Islam Avenue, Dhaka-1215, Bangladesh",
+    hqAddress: "Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh",
+    address: "Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh",
     bankName: "Islami Bank Bangladesh PLC",
     bankBranch: "Kawran Bazar Corporate Branch, Dhaka",
     accountName: "Afzal Charitable Trust",
@@ -259,11 +259,32 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
         if (typeof savedHero.subtitle === 'string' && savedHero.subtitle.includes('16 foundational pillars')) {
           savedHero.subtitle = savedHero.subtitle.replace('16 foundational pillars', '19 foundational pillars');
         }
+        const savedGeneral = { ...DEFAULT_SITE_CONTENT.general, ...parsed.general };
+        const hqMigrationKey = 'act_hq_reg_bogura_v1_migrated';
+        if (!localStorage.getItem(hqMigrationKey)) {
+          savedGeneral.hqAddress = DEFAULT_SITE_CONTENT.general.hqAddress;
+          savedGeneral.address = DEFAULT_SITE_CONTENT.general.address;
+          savedGeneral.trustDeedReg = DEFAULT_SITE_CONTENT.general.trustDeedReg;
+          savedGeneral.regNumber = DEFAULT_SITE_CONTENT.general.regNumber;
+          localStorage.setItem(hqMigrationKey, '1');
+        }
+        const regMigrationKey = 'act_reg_act07_v1_migrated';
+        if (!localStorage.getItem(regMigrationKey)) {
+          savedGeneral.trustDeedReg = DEFAULT_SITE_CONTENT.general.trustDeedReg;
+          savedGeneral.regNumber = DEFAULT_SITE_CONTENT.general.regNumber;
+          localStorage.setItem(regMigrationKey, '1');
+        }
+        const phoneMigrationKey = 'act_phone_09617401208_v1_migrated';
+        if (!localStorage.getItem(phoneMigrationKey)) {
+          savedGeneral.hotlinePhone = DEFAULT_SITE_CONTENT.general.hotlinePhone;
+          savedGeneral.phone = DEFAULT_SITE_CONTENT.general.phone;
+          localStorage.setItem(phoneMigrationKey, '1');
+        }
         return {
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
           pillars,
-          general: { ...DEFAULT_SITE_CONTENT.general, ...parsed.general },
+          general: savedGeneral,
           hero: savedHero,
           missionVision: { ...DEFAULT_SITE_CONTENT.missionVision, ...parsed.missionVision },
           buildingProject: { ...DEFAULT_SITE_CONTENT.buildingProject, ...parsed.buildingProject },
@@ -811,11 +832,29 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
 
   // Section Updaters
   const updateGeneral = (data: Partial<GeneralContent>) => {
-    setContent(prev => ({
-      ...prev,
-      lastUpdated: new Date().toISOString(),
-      general: { ...prev.general, ...data }
-    }));
+    setContent(prev => {
+      const merged = { ...prev.general, ...data };
+      if (data.hqAddress !== undefined && data.address === undefined) {
+        merged.address = data.hqAddress;
+      } else if (data.address !== undefined && data.hqAddress === undefined) {
+        merged.hqAddress = data.address;
+      }
+      if (data.trustDeedReg !== undefined && data.regNumber === undefined) {
+        merged.regNumber = data.trustDeedReg;
+      } else if (data.regNumber !== undefined && data.trustDeedReg === undefined) {
+        merged.trustDeedReg = data.regNumber;
+      }
+      if (data.hotlinePhone !== undefined && data.phone === undefined) {
+        merged.phone = data.hotlinePhone;
+      } else if (data.phone !== undefined && data.hotlinePhone === undefined) {
+        merged.hotlinePhone = data.phone;
+      }
+      return {
+        ...prev,
+        lastUpdated: new Date().toISOString(),
+        general: merged
+      };
+    });
   };
 
   const updateHero = (data: Partial<HeroContent>) => {

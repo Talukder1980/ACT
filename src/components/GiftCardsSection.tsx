@@ -385,7 +385,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
               </span>
             </div>
             <span className="font-mono text-emerald-900 font-bold text-[11px] shrink-0">
-              Trust Deed TR-4821
+              Trust Deed {content.general.trustDeedReg || 'ACT-07'}
             </span>
           </div>
         </div>
@@ -486,7 +486,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                         {TRUST_NAME}
                       </h3>
                       <div className="text-xs font-serif italic text-stone-600">
-                        {TRUST_MOTTO} · Est. {TRUST_ESTABLISHED} · Trust Deed Reg. No. TR-4821
+                        {TRUST_MOTTO} · Est. {TRUST_ESTABLISHED} · Trust Deed Reg. No. {content.general.trustDeedReg || 'ACT-07'}
                       </div>
                     </div>
 
@@ -932,7 +932,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
 
                   <div className="text-center text-[11px] text-stone-500 flex items-center justify-center gap-2">
                     <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Official direct gateway. Tamper-proof certificate generated with Trust Deed TR-4821.</span>
+                    <span>Official direct gateway. Tamper-proof certificate generated with Trust Deed {content.general.trustDeedReg || 'ACT-07'}.</span>
                   </div>
                 </div>
 
@@ -1032,9 +1032,9 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
               </div>
 
               <div className="pt-4 border-t border-stone-200 text-[11px] text-stone-500 space-y-1">
-                <div>Afzal Charitable Trust · Registered Non-Profit Charter, Bangladesh</div>
-                <div>Headquarters: 48/A Kazi Nazrul Islam Avenue, Dhaka-1215, Bangladesh</div>
-                <div>Web: https://afzalcharitabletrust.org.bd · Direct Gateway TR-4821</div>
+                <div>{content.general.trustName} · Registered Non-Profit Charter, Bangladesh</div>
+                <div>Headquarters: {content.general.hqAddress || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh'}</div>
+                <div>Web: https://afzalcharitabletrust.org.bd · Direct Gateway Trust Deed {content.general.trustDeedReg || 'ACT-07'}</div>
               </div>
             </div>
 

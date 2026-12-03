@@ -13,15 +13,23 @@ import {
   Clock
 } from 'lucide-react';
 import { TrustLogo } from './TrustLogo';
+import { useContent } from '../context/ContentContext';
 
 export const LiveChatWidget: React.FC = () => {
+  const { content } = useContent();
   const [isOpen, setIsOpen] = useState(false);
   const [activePlatform, setActivePlatform] = useState<'whatsapp' | 'messenger'>('whatsapp');
   const [userMessage, setUserMessage] = useState('');
   const [quickSentNotice, setQuickSentNotice] = useState(false);
 
   // Trust Contact Config
-  const TRUST_WHATSAPP_NUMBER = '8801712000000'; // Bangladesh format
+  const displayPhone = content.general.hotlinePhone || content.general.phone || '09617401208';
+  const normalizedDigits = displayPhone.replace(/\D/g, '');
+  const TRUST_WHATSAPP_NUMBER = normalizedDigits.startsWith('880')
+    ? normalizedDigits
+    : normalizedDigits.startsWith('0')
+      ? `88${normalizedDigits}`
+      : '8809617401208';
   const TRUST_MESSENGER_PAGE = 'afzalcharitabletrust'; // Facebook Page Username / ID
 
   const quickPrompts = [
@@ -127,7 +135,7 @@ export const LiveChatWidget: React.FC = () => {
                 </h3>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-200 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span>Online · Dhaka HQ Secretariat</span>
+                  <span>Online · Bogura HQ Secretariat</span>
                 </div>
               </div>
             </div>
@@ -183,7 +191,7 @@ export const LiveChatWidget: React.FC = () => {
                 <p>
                   How can we assist you today? You can connect directly with our dedicated trust officers via{' '}
                   <strong className={activePlatform === 'whatsapp' ? 'text-emerald-700' : 'text-blue-700'}>
-                    {activePlatform === 'whatsapp' ? 'WhatsApp (+880 1712-000000)' : 'Facebook Messenger'}
+                    {activePlatform === 'whatsapp' ? `WhatsApp (${displayPhone})` : 'Facebook Messenger'}
                   </strong>.
                 </p>
                 <div className="text-[10px] text-stone-400 mt-1 flex items-center gap-1 font-mono">
@@ -229,7 +237,7 @@ export const LiveChatWidget: React.FC = () => {
                 type="text"
                 placeholder={
                   activePlatform === 'whatsapp'
-                    ? 'Type message to WhatsApp (+880 1712...)'
+                    ? `Type message to WhatsApp (${displayPhone})...`
                     : 'Type message to Messenger...'
                 }
                 value={userMessage}

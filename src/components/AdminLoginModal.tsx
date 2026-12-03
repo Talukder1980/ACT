@@ -4,7 +4,7 @@ import { useContent } from '../context/ContentContext';
 import { TrustLogo } from './TrustLogo';
 
 export const AdminLoginModal: React.FC = () => {
-  const { isLoginModalOpen, setIsLoginModalOpen, loginAdmin, setIsAdminPanelOpen } = useContent();
+  const { content, isLoginModalOpen, setIsLoginModalOpen, loginAdmin, setIsAdminPanelOpen } = useContent();
   const [passkey, setPasskey] = useState('');
   const [error, setError] = useState(false);
 
@@ -128,7 +128,7 @@ export const AdminLoginModal: React.FC = () => {
         </form>
 
         <div className="p-4 bg-stone-100 border-t border-stone-200 text-center text-[11px] text-stone-500">
-          Afzal Charitable Trust · Authorized Board of Trustees Only (TR-4821)
+          {content.general.trustName} · Authorized Board of Trustees Only (Reg. No. {content.general.trustDeedReg || 'ACT-07'})
         </div>
       </div>
     </div>

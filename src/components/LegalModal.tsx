@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ShieldCheck, FileText, X, Printer, Lock, Scale, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
 import { TRUST_NAME, TRUST_MOTTO } from '../data/mockData';
 import { TrustLogo } from './TrustLogo';
+import { useContent } from '../context/ContentContext';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -14,7 +15,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   onClose,
   initialTab = 'privacy'
 }) => {
+  const { content } = useContent();
   const [activeTab, setActiveTab] = useState<'privacy' | 'terms'>(initialTab);
+  const regNo = content.general.trustDeedReg || content.general.regNumber || 'ACT-07';
+  const hqAddr = content.general.hqAddress || content.general.address || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh';
 
   if (!isOpen) return null;
 
@@ -93,7 +97,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           <div className="p-3.5 bg-amber-50 rounded-2xl border border-amber-200 flex items-start gap-2.5 text-xs text-amber-950">
             <ShieldCheck className="w-4 h-4 text-emerald-800 shrink-0 mt-0.5" />
             <div>
-              <strong>Legal Notice:</strong> This document governs your usage of the official web portal of <strong>{TRUST_NAME}</strong> (registered under Deed No. TR-4821, Dhaka, Bangladesh). Effective Date: October 2026.
+              <strong>Legal Notice:</strong> This document governs your usage of the official web portal of <strong>{TRUST_NAME}</strong> (registered under Deed No. {regNo}, Bogura, Bangladesh). Effective Date: October 2026.
             </div>
           </div>
 
@@ -204,7 +208,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 </p>
                 <div className="p-3 bg-stone-100 rounded-xl text-xs space-y-1">
                   <div><strong>Trust Data Protection Desk:</strong> <span className="font-mono">privacy@afzalcharitabletrust.org.bd</span></div>
-                  <div><strong>Secretariat:</strong> Trust Bhaban, Level 4, Plot 12, Road 7, Dhanmondi, Dhaka-1205, Bangladesh</div>
+                  <div><strong>Secretariat:</strong> {hqAddr}</div>
                 </div>
               </div>
 
@@ -240,7 +244,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Legal Charter & Institutional Status</span>
                 </h3>
                 <p>
-                  <strong>{TRUST_NAME}</strong> is an authorized, non-profit, non-political philanthropic trust registered under the Trusts Act (Reg. Deed TR-4821) in the People's Republic of Bangladesh. All programs operate strictly under its non-discriminatory humanitarian charter to serve human beings regardless of race, creed, religion, or gender.
+                  <strong>{TRUST_NAME}</strong> is an authorized, non-profit, non-political philanthropic trust registered under the Trusts Act (Reg. Deed {regNo}) in the People's Republic of Bangladesh. All programs operate strictly under its non-discriminatory humanitarian charter to serve human beings regardless of race, creed, religion, or gender.
                 </p>
               </div>
 
@@ -318,7 +322,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Governing Law & Legal Jurisdiction</span>
                 </h3>
                 <p>
-                  These Terms shall be interpreted and governed in accordance with the laws of the People's Republic of Bangladesh. Any dispute arising in connection with the Trust shall fall under the exclusive jurisdiction of the competent courts of Dhaka, Bangladesh.
+                  These Terms shall be interpreted and governed in accordance with the laws of the People's Republic of Bangladesh. Any dispute arising in connection with the Trust shall fall under the exclusive jurisdiction of the competent courts of Bogura, Bangladesh.
                 </p>
               </div>
 
@@ -330,7 +334,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         {/* Footer Bar */}
         <div className="p-4 bg-stone-100 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
           <div>
-            Official Charter of <strong>{TRUST_NAME}</strong> · Non-Profit Trust Registration TR-4821
+            Official Charter of <strong>{TRUST_NAME}</strong> · Non-Profit Trust Registration {regNo}
           </div>
           <button
             onClick={onClose}
