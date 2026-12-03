@@ -63,10 +63,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         },
         {
           id: 'pillars',
-          label: '16 Humanitarian Pillars',
+          label: `${content.pillars.length} Humanitarian Pillars`,
           href: '#pillars',
           icon: Sparkles,
-          description: 'Education, medical camps, disaster rescue, poverty relief & welfare.'
+          description: 'Education, medical camps, cultural & sports wellness, legal aid, and relief.'
         }
       ]
     },

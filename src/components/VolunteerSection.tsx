@@ -33,7 +33,10 @@ import {
   QrCode,
   Maximize2,
   CheckSquare,
-  Square
+  Square,
+  Music,
+  Trophy,
+  Scale
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VolunteerRegistration } from '../types';
@@ -177,6 +180,30 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
       category: 'Empowerment',
       icon: TrendingUp,
       description: 'Nakshi kantha embroidery cooperatives, rural organic poultry farms, and women micro-ventures.'
+    },
+    {
+      id: 'cultural-instrumental-training',
+      pillarNo: '17',
+      label: 'Cultural Activities and Instrumental Training',
+      category: 'Empowerment',
+      icon: Music,
+      description: 'Community academies for folk music, classical instruments, heritage arts, and creative youth theater.'
+    },
+    {
+      id: 'sports-physical-wellness',
+      pillarNo: '18',
+      label: 'Sports, Physical Health and Wellness',
+      category: 'Health',
+      icon: Trophy,
+      description: 'Grassroots athletics, regional youth leagues, physical fitness education, and preventive wellness camps.'
+    },
+    {
+      id: 'human-rights-legal-aid',
+      pillarNo: '19',
+      label: 'Human Rights and Legal Aid Framework',
+      category: 'Global & Society',
+      icon: Scale,
+      description: 'Pro-bono legal clinics, widow and inheritance rights protection, mediation, and civic rights literacy.'
     }
   ];
 
@@ -646,19 +673,19 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900">
                       <span className="w-5 h-5 rounded-full bg-emerald-800 text-white text-[11px] flex items-center justify-center font-mono">3</span>
-                      <span>16 Core Areas of Action (Trust Pillars) *</span>
+                      <span>{FOCUS_AREAS.length} Core Areas of Action (Trust Pillars) *</span>
                     </div>
                     
                     <div className="flex items-center gap-2 text-xs">
                       <span className="bg-emerald-100 text-emerald-950 font-bold px-2 py-0.5 rounded-full text-[11px]">
-                        {selectedFocusAreas.length} of 16 Selected
+                        {selectedFocusAreas.length} of {FOCUS_AREAS.length} Selected
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedFocusAreas(FOCUS_AREAS.map(a => a.id))}
                         className="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 underline"
                       >
-                        Select All 16
+                        Select All {FOCUS_AREAS.length}
                       </button>
                       <span className="text-stone-300">·</span>
                       <button

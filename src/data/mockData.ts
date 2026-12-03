@@ -165,6 +165,33 @@ export const TRUST_PILLARS: Pillar[] = [
     description: 'Fostering self-reliance by incubating micro-enterprises: organic honey harvesting, nakshi kantha embroidery cooperatives, and community poultry farms that plow profits back into village welfare.',
     impactMetrics: '38 Active Self-Sustaining Community Enterprises',
     iconName: 'TrendingUp'
+  },
+  {
+    id: 'cultural-instrumental-training',
+    title: 'Cultural Activities and Instrumental Training',
+    category: 'Empowerment',
+    summary: 'Preserving heritage arts, folk music, theatre, and classical instrumental mastery for youth.',
+    description: 'Operating community cultural academies offering free training in traditional and modern musical instruments, folk literature, fine arts, and dramatic expression to nurture creativity, confidence, and cultural heritage among underprivileged youth.',
+    impactMetrics: '850+ Youth Trained in Music, Arts & Heritage',
+    iconName: 'Music'
+  },
+  {
+    id: 'sports-physical-wellness',
+    title: 'Sports, Physical Health and Wellness',
+    category: 'Health',
+    summary: 'Grassroots athletics, rural youth tournaments, physical fitness, and preventive wellness programs.',
+    description: 'Developing community sports grounds, organizing regional football, cricket, and athletics leagues, and running structured physical education, nutrition counseling, and mental-physical wellness workshops for children and adolescents.',
+    impactMetrics: '6,400+ Youth Athletes Engaged in Wellness Programs',
+    iconName: 'Trophy'
+  },
+  {
+    id: 'human-rights-legal-aid',
+    title: 'Human Rights and Legal Aid Framework',
+    category: 'Global & Society',
+    summary: 'Free legal representation, civil rights advocacy, and justice access for marginalized families.',
+    description: 'Providing pro-bono legal clinics, mediation support, land and inheritance rights protection for widows and vulnerable citizens, and rights-literacy workshops to uphold constitutional protections and human dignity.',
+    impactMetrics: '1,150+ Legal Aid Cases & Rights Clinics Completed',
+    iconName: 'Scale'
   }
 ];
 

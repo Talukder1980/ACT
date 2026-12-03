@@ -90,7 +90,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     badgeText: "Official Non-Profit Humanitarian Charter · Bangladesh",
     headline: "Serving Humanity Across Bangladesh with",
     headlineHighlight: "Compassion & Dignity",
-    subtitle: "Uplifting vulnerable families, destitute orphans, elderly widows, and underprivileged students through 16 foundational pillars of action, sustainable community relief, and institutional empowerment.",
+    subtitle: "Uplifting vulnerable families, destitute orphans, elderly widows, and underprivileged students through 19 foundational pillars of action, sustainable community relief, and institutional empowerment.",
     imageSrc: "/src/assets/images/hero_community_empowerment_1791208356769.jpg",
     imageAlt: "Afzal Charitable Trust humanitarian community relief and education in Bangladesh",
     captionTitle: "Real-World Field Impact · Habiganj, Sylhet",
@@ -245,11 +245,26 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        let pillars: Pillar[] = Array.isArray(parsed.pillars) ? parsed.pillars : TRUST_PILLARS;
+        const migrationKey = 'act_pillars_v19_migrated';
+        if (!localStorage.getItem(migrationKey)) {
+          const existingIds = new Set(pillars.map(p => p.id));
+          const missingNewPillars = TRUST_PILLARS.filter(dp => !existingIds.has(dp.id));
+          if (missingNewPillars.length > 0) {
+            pillars = [...pillars, ...missingNewPillars];
+          }
+          localStorage.setItem(migrationKey, '1');
+        }
+        const savedHero = { ...DEFAULT_SITE_CONTENT.hero, ...parsed.hero };
+        if (typeof savedHero.subtitle === 'string' && savedHero.subtitle.includes('16 foundational pillars')) {
+          savedHero.subtitle = savedHero.subtitle.replace('16 foundational pillars', '19 foundational pillars');
+        }
         return {
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
+          pillars,
           general: { ...DEFAULT_SITE_CONTENT.general, ...parsed.general },
-          hero: { ...DEFAULT_SITE_CONTENT.hero, ...parsed.hero },
+          hero: savedHero,
           missionVision: { ...DEFAULT_SITE_CONTENT.missionVision, ...parsed.missionVision },
           buildingProject: { ...DEFAULT_SITE_CONTENT.buildingProject, ...parsed.buildingProject },
           taxBenefits: { ...DEFAULT_SITE_CONTENT.taxBenefits, ...parsed.taxBenefits }
@@ -692,7 +707,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
         downloadCsvFile(`Afzal_Trust_Subscribers_${timestamp}.csv`, exportSubscribersToCsv(dbState.subscribers));
         break;
       case 'pillars':
-        downloadCsvFile(`Afzal_Trust_16_Pillars_${timestamp}.csv`, exportPillarsToCsv(content.pillars));
+        downloadCsvFile(`Afzal_Trust_${content.pillars.length}_Pillars_${timestamp}.csv`, exportPillarsToCsv(content.pillars));
         break;
       case 'campaigns':
         downloadCsvFile(`Afzal_Trust_Campaigns_${timestamp}.csv`, exportCampaignsToCsv(content.campaigns));
@@ -721,7 +736,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           '--- TABLE: SUBSCRIBERS ---',
           exportSubscribersToCsv(dbState.subscribers),
           '',
-          '--- TABLE: 16 CORE PILLARS ---',
+          `--- TABLE: ${content.pillars.length} CORE PILLARS ---`,
           exportPillarsToCsv(content.pillars)
         ];
         downloadCsvFile(`Afzal_Trust_Complete_Database_${timestamp}.csv`, parts.join('\r\n'));

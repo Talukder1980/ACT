@@ -16,13 +16,15 @@ import {
   ShieldCheck, 
   Compass, 
   TrendingUp,
+  Music,
+  Trophy,
+  Scale,
   Search,
   ArrowRight,
   Sparkles,
   CheckCircle2,
   X
 } from 'lucide-react';
-import { TRUST_PILLARS } from '../data/mockData';
 import { Pillar } from '../types';
 import { useContent } from '../context/ContentContext';
 
@@ -47,7 +49,10 @@ const iconMap: Record<string, React.ElementType> = {
   HandHeart,
   ShieldCheck,
   Compass,
-  TrendingUp
+  TrendingUp,
+  Music,
+  Trophy,
+  Scale
 };
 
 export const PillarsGrid: React.FC<PillarsGridProps> = ({ onOpenDonate, onOpenShare }) => {
@@ -125,7 +130,7 @@ export const PillarsGrid: React.FC<PillarsGridProps> = ({ onOpenDonate, onOpenSh
             </button>
           ))}
           <span className="text-xs text-stone-400 ml-auto hidden sm:inline tabular-nums">
-            Showing {filteredPillars.length} of {TRUST_PILLARS.length}
+            Showing {filteredPillars.length} of {content.pillars.length}
           </span>
         </div>
 

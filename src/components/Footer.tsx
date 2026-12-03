@@ -94,7 +94,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <a href="#pillars" className="hover:text-white transition-colors">
-                  16 Action Pillars
+                  {content.pillars.length} Action Pillars
                 </a>
               </li>
               <li>

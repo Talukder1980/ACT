@@ -770,7 +770,7 @@ export const AdminModal: React.FC = () => {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="text-xl font-serif font-bold text-stone-900">
-                      16 Core Pillars of Action ({content.pillars.length} Active)
+                      Core Pillars of Action ({content.pillars.length} Active)
                     </h3>
                     <p className="text-xs text-stone-500">
                       Edit any pillar title, category, summary, long description, or impact statistics.
@@ -2024,7 +2024,7 @@ export const AdminModal: React.FC = () => {
                       { id: 'volunteers' as CsvTableType, title: 'Volunteers Table', filename: 'volunteers.csv', count: volunteers.length, label: 'Corps Registrations' },
                       { id: 'giftCards' as CsvTableType, title: 'Gift Cards Table', filename: 'gift_cards.csv', count: giftCards.length, label: 'Certificates' },
                       { id: 'subscribers' as CsvTableType, title: 'Subscribers Table', filename: 'subscribers.csv', count: subscribers.length, label: 'Email Subscribers' },
-                      { id: 'pillars' as CsvTableType, title: '16 Pillars Table', filename: 'pillars.csv', count: content.pillars.length, label: 'Action Pillars' },
+                      { id: 'pillars' as CsvTableType, title: 'Core Pillars Table', filename: 'pillars.csv', count: content.pillars.length, label: 'Action Pillars' },
                       { id: 'campaigns' as CsvTableType, title: 'Campaigns Table', filename: 'campaigns.csv', count: content.campaigns.length, label: 'Relief Drives' },
                       { id: 'notices' as CsvTableType, title: 'Notices Table', filename: 'notices.csv', count: content.notices.length, label: 'Official Gazettes' }
                     ].map(tbl => (
