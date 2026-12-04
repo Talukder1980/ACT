@@ -260,16 +260,6 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="font-bold text-stone-900 block">AGM Voting & Advisory Voice</span>
-                    Direct invitation to the Annual General Meeting to review financial audits and field initiatives.
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <div>
                     <span className="font-bold text-stone-900 block">Volunteer Field Corps Access</span>
                     Priority mobilization for disaster relief, free medical camps, and tree planting drives.
                   </div>

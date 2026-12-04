@@ -26,6 +26,7 @@ import { LiveChatWidget } from './components/LiveChatWidget';
 import { AdminModal } from './components/AdminModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { AdminFloatingToolbar } from './components/AdminFloatingToolbar';
+import { WelcomeNoticeModal } from './components/WelcomeNoticeModal';
 
 export default function App() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -195,6 +196,9 @@ export default function App() {
 
         {/* Dedicated Full CMS Admin Panel */}
         <AdminModal />
+
+        {/* Welcome & Nationwide Support Eligibility Popup */}
+        <WelcomeNoticeModal />
       </div>
     </ContentProvider>
   );
