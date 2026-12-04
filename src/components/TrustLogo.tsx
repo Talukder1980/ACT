@@ -60,7 +60,7 @@ export const TrustLogo: React.FC<TrustLogoProps> = ({
       src={TRUST_LOGO_IMAGE}
       alt="Afzal Charitable Trust Official Seal"
       className={imageClass}
-      referrerPolicy="no-referrer"
+      decoding="async"
       onError={() => setImgError(true)}
     />
   );

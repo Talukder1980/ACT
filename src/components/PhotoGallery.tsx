@@ -3,6 +3,7 @@ import { Camera, MapPin, Calendar, Users, Share2, Maximize2, X, ArrowUpRight, Ed
 import { GALLERY_PHOTOS } from '../data/mockData';
 import { GalleryPhoto } from '../types';
 import { useContent } from '../context/ContentContext';
+import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 interface PhotoGalleryProps {
   onOpenShare: (title: string, text: string) => void;
@@ -78,11 +79,11 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({ onOpenShare }) => {
               {/* Image Frame */}
               <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
                 <img
-                  src={photo.imageSrc}
+                  src={resolveAssetUrl(photo.imageSrc, IMAGES.heroCommunityEmpowerment)}
                   alt={photo.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => applyImageFallback(e.currentTarget, IMAGES.heroCommunityEmpowerment)}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
@@ -144,10 +145,11 @@ export const PhotoGallery: React.FC<PhotoGalleryProps> = ({ onOpenShare }) => {
             {/* Modal Image */}
             <div className="relative aspect-[16/9] bg-stone-950 overflow-hidden">
               <img
-                src={activePhoto.imageSrc}
+                src={resolveAssetUrl(activePhoto.imageSrc, IMAGES.heroCommunityEmpowerment)}
                 alt={activePhoto.title}
                 className="w-full h-full object-cover"
-                referrerPolicy="no-referrer"
+                decoding="async"
+                onError={(e) => applyImageFallback(e.currentTarget, IMAGES.heroCommunityEmpowerment)}
               />
               <button
                 onClick={() => setActivePhoto(null)}

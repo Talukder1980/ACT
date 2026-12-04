@@ -20,6 +20,7 @@ import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { ImpactCounter } from './ImpactCounter';
 import { useContent } from '../context/ContentContext';
+import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 interface DonationTrackerProps {
   onOpenShare: (title: string, text: string) => void;
@@ -268,10 +269,11 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
                   {/* Campaign Image */}
                   <div className="relative h-48 sm:h-52 overflow-hidden bg-stone-100">
                     <img 
-                      src={camp.image} 
+                      src={resolveAssetUrl(camp.image, IMAGES.projectWinterPovertyAid)} 
                       alt={camp.title}
                       className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
+                      decoding="async"
+                      onError={(e) => applyImageFallback(e.currentTarget, IMAGES.projectWinterPovertyAid)}
                     />
                     <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded text-[11px] font-bold text-stone-800 border border-stone-200">
                       {camp.category}

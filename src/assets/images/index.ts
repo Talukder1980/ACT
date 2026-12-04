@@ -28,36 +28,58 @@ export const IMAGES = {
   winterPovertyAid,
 } as const;
 
-const ASSET_FILENAME_MAP: Record<string, string> = {
-  'building_orphanage_widows_1791220922823.jpg': buildingOrphanageWidows,
-  'hero_community_empowerment_1791208356769.jpg': heroCommunityEmpowerment,
-  'hero_humanitarian_bangladesh_1791220911416.jpg': heroHumanitarianBangladesh,
-  'medical_camp_bangladesh_1791220934334.jpg': medicalCampBangladesh,
-  'orphanage_widows_building_1791209984914.jpg': orphanageWidowsBuilding,
-  'project_medical_relief_1791208375776.jpg': projectMedicalRelief,
-  'project_vocational_skills_1791208393498.jpg': projectVocationalSkills,
-  'project_winter_poverty_aid_1791208410622.jpg': projectWinterPovertyAid,
-  'trust_emblem_logo_1791220901781.jpg': trustEmblemLogo,
-  'trust_logo_est_2026_1791221984888.jpg': trustLogoEst2026,
-  'trust_official_logo_1791209319086.jpg': trustOfficialLogo,
-  'vocational_training_center_1791220945792.jpg': vocationalTrainingCenter,
-  'winter_poverty_aid_1791220961101.jpg': winterPovertyAid,
-};
+const ASSET_STEM_MAP: Array<[string, string]> = [
+  ['building_orphanage_widows_1791220922823', buildingOrphanageWidows],
+  ['hero_community_empowerment_1791208356769', heroCommunityEmpowerment],
+  ['hero_humanitarian_bangladesh_1791220911416', heroHumanitarianBangladesh],
+  ['medical_camp_bangladesh_1791220934334', medicalCampBangladesh],
+  ['orphanage_widows_building_1791209984914', orphanageWidowsBuilding],
+  ['project_medical_relief_1791208375776', projectMedicalRelief],
+  ['project_vocational_skills_1791208393498', projectVocationalSkills],
+  ['project_winter_poverty_aid_1791208410622', projectWinterPovertyAid],
+  ['trust_emblem_logo_1791220901781', trustEmblemLogo],
+  ['trust_logo_est_2026_1791221984888', trustLogoEst2026],
+  ['trust_official_logo_1791209319086', trustOfficialLogo],
+  ['vocational_training_center_1791220945792', vocationalTrainingCenter],
+  ['winter_poverty_aid_1791220961101', winterPovertyAid],
+];
 
 /**
- * Resolves any legacy `/src/assets/images/<filename>` string (from localStorage, CMS, or JSON backup)
- * to the Vite-bundled asset URL so images work in both dev and production builds.
+ * Resolves any legacy `/src/assets/images/<filename>`, bare filename,
+ * or stale Vite hashed `/assets/<stem>-<hash>.jpg` string (from localStorage or JSON backup)
+ * to the current Vite-bundled asset URL so images work in both dev and production builds.
  */
 export function resolveAssetUrl(src: string | undefined | null, fallback = ''): string {
   if (!src || typeof src !== 'string') return fallback;
   const trimmed = src.trim();
   if (!trimmed) return fallback;
 
-  // Match either `/src/assets/images/<file>` or `src/assets/images/<file>`
-  const match = trimmed.match(/assets\/images\/([^/?#]+)$/i);
-  if (match && ASSET_FILENAME_MAP[match[1]]) {
-    return ASSET_FILENAME_MAP[match[1]];
+  if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+    return trimmed;
+  }
+
+  const normalizedPath = trimmed.replace(/\\/g, '/').split(/[?#]/)[0];
+  const fileName = normalizedPath.split('/').pop()?.toLowerCase() || '';
+
+  for (const [stem, bundledUrl] of ASSET_STEM_MAP) {
+    if (fileName === `${stem}.jpg` || fileName.startsWith(`${stem}-`)) {
+      return bundledUrl;
+    }
   }
 
   return trimmed;
+}
+
+/**
+ * Prevents broken image icons by swapping to a guaranteed bundled fallback once if loading fails.
+ */
+export function applyImageFallback(
+  img: HTMLImageElement,
+  fallback: string = heroCommunityEmpowerment
+): void {
+  if (img.dataset.fallbackApplied === 'true') return;
+  img.dataset.fallbackApplied = 'true';
+  if (fallback && img.src !== fallback) {
+    img.src = fallback;
+  }
 }

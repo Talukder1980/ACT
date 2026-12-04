@@ -3,6 +3,7 @@ import { Award, Heart, QrCode, ArrowDown, ShieldCheck, Users, Sparkles, CheckCir
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
+import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 interface HeroProps {
   onOpenMembership: () => void;
@@ -130,10 +131,12 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-2xl overflow-hidden border border-stone-300 shadow-xl bg-stone-100 group">
               <img
-                src={hero.imageSrc}
+                src={resolveAssetUrl(hero.imageSrc, IMAGES.heroCommunityEmpowerment)}
                 alt={hero.imageAlt}
                 className="w-full h-80 sm:h-96 object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                referrerPolicy="no-referrer"
+                fetchPriority="high"
+                decoding="async"
+                onError={(e) => applyImageFallback(e.currentTarget, IMAGES.heroCommunityEmpowerment)}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent pointer-events-none" />
 

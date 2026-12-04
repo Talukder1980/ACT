@@ -24,6 +24,7 @@ import { TRUST_NAME, TRUST_MOTTO, TRUST_LOGO_SRC } from '../data/mockData';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
+import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 interface OrphanageWidowsBuildingSectionProps {
   onOpenShare: (title: string, text: string) => void;
@@ -307,10 +308,11 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-3xl overflow-hidden border-2 border-stone-300 shadow-xl bg-stone-900 group">
               <img
-                src={bp.imageSrc}
+                src={resolveAssetUrl(bp.imageSrc, IMAGES.buildingOrphanageWidows)}
                 alt="Sanctuary of Dignity Orphanage and Widows Home construction site in Bangladesh"
                 className="w-full h-80 sm:h-[420px] object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                referrerPolicy="no-referrer"
+                decoding="async"
+                onError={(e) => applyImageFallback(e.currentTarget, IMAGES.buildingOrphanageWidows)}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/20 to-transparent pointer-events-none" />
 

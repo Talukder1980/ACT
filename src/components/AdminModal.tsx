@@ -39,7 +39,7 @@ import {
 import { useContent, CsvTableType } from '../context/ContentContext';
 import { Pillar, Campaign, Notice, GiftCardTier, GalleryPhoto } from '../types';
 import { TrustLogo } from './TrustLogo';
-import { IMAGES } from '../assets/images';
+import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 export const AdminModal: React.FC = () => {
   const {
@@ -1819,7 +1819,13 @@ export const AdminModal: React.FC = () => {
                       </div>
 
                       <div className="h-32 rounded-xl overflow-hidden bg-stone-100 border border-stone-200">
-                        <img src={photo.imageSrc} alt={photo.title} className="w-full h-full object-cover" />
+                        <img
+                          src={resolveAssetUrl(photo.imageSrc, IMAGES.heroCommunityEmpowerment)}
+                          alt={photo.title}
+                          className="w-full h-full object-cover"
+                          decoding="async"
+                          onError={(e) => applyImageFallback(e.currentTarget, IMAGES.heroCommunityEmpowerment)}
+                        />
                       </div>
 
                       <div className="text-[11px] text-stone-500 flex items-center justify-between">

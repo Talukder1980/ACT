@@ -19,6 +19,7 @@ import { MemberRecord } from '../types';
 import { MEMBERSHIP_FEE_BDT, TRUST_NAME, TRUST_MOTTO, TRUST_LOGO_SRC, bangladeshDistricts } from '../data/mockData';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
+import { IMAGES, applyImageFallback } from '../assets/images';
 
 interface MembershipSectionProps {
   onOpenShare: (title: string, text: string) => void;
@@ -506,7 +507,13 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
 
                 {/* Watermark Logo in center */}
                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.05]">
-                  <img src={TRUST_LOGO_SRC} alt="" className="w-64 h-64 sm:w-80 sm:h-80 rounded-full object-cover" />
+                  <img
+                    src={TRUST_LOGO_SRC}
+                    alt=""
+                    className="w-64 h-64 sm:w-80 sm:h-80 rounded-full object-cover"
+                    decoding="async"
+                    onError={(e) => applyImageFallback(e.currentTarget, IMAGES.trustLogoEst2026)}
+                  />
                 </div>
 
                 {/* Certificate Header */}
