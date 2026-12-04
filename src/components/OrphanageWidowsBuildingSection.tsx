@@ -182,7 +182,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
     return `৳${bdt.toLocaleString()}`;
   };
 
-  const overallPercent = Math.min(100, Math.round((raisedBDT / targetBDT) * 100));
+  const overallPercent = targetBDT > 0 ? Math.min(100, Math.round((raisedBDT / targetBDT) * 100)) : 0;
 
   const handleOpenGiftModal = (tier?: BuildingGiftTier) => {
     if (tier) setSelectedTier(tier);

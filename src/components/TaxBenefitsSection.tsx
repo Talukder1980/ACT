@@ -101,7 +101,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-950 text-xs font-semibold mb-3">
             <ShieldCheck className="w-4 h-4 text-emerald-800" />
-            <span>{content.taxBenefits?.legalRef || 'NBR Statutory Recognition · Income Tax Act 2023 · SRO No. 192'}</span>
+            <span>{content.taxBenefits?.statutoryReference || content.taxBenefits?.legalRef || 'NBR Statutory Recognition · Income Tax Act 2023 · SRO No. 192'}</span>
           </div>
 
           <h2 className="font-serif font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
@@ -109,7 +109,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
           </h2>
 
           <p className="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
-            {content.taxBenefits?.subtitle || `Support life-changing humanitarian programs across Bangladesh while maximizing your fiscal efficiency. Contributions to ${content.general.trustName} are eligible for legitimate income tax rebates for individual and corporate taxpayers.`}
+            {content.taxBenefits?.description || content.taxBenefits?.subtitle || `Support life-changing humanitarian programs across Bangladesh while maximizing your fiscal efficiency. Contributions to ${content.general.trustName} are eligible for legitimate income tax rebates for individual and corporate taxpayers.`}
           </p>
         </div>
 
@@ -265,7 +265,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
               <div className="grid grid-cols-2 gap-4 pb-4 border-b border-white/10">
                 <div className="p-3.5 bg-black/20 rounded-xl border border-white/10">
                   <span className="text-[11px] text-stone-300 block mb-0.5">
-                    Estimated Tax Rebate (15%):
+                    Estimated Tax Rebate ({content.taxBenefits?.rebatePercent ?? 15}%):
                   </span>
                   <div className="text-xl sm:text-2xl font-serif font-bold text-emerald-400 tabular-nums">
                     -৳{estimatedTaxRebate.toLocaleString()}
@@ -465,7 +465,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                     {content.general.trustName}
                   </h3>
                   <p className="text-[11px] text-stone-500 font-mono mt-0.5">
-                    Govt. Trust Deed Registration No. {content.general.regNumber || content.general.trustDeedReg || 'ACT-07'} · {content.taxBenefits?.legalRef || 'NBR SRO No. 192'}
+                    Govt. Trust Deed Registration No. {content.general.regNumber || content.general.trustDeedReg || 'ACT-07'} · {content.taxBenefits?.statutoryReference || content.taxBenefits?.legalRef || 'NBR SRO No. 192'}
                   </p>
                 </div>
 
@@ -490,7 +490,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                     <strong className="text-stone-900">{new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>
                   </div>
                   <div>
-                    <span className="text-stone-400 block text-[10px]">Tax Rebate Claimable (15%):</span>
+                    <span className="text-stone-400 block text-[10px]">Tax Rebate Claimable ({content.taxBenefits?.rebatePercent ?? 15}%):</span>
                     <strong className="font-mono text-emerald-800">৳{estimatedTaxRebate.toLocaleString()}</strong>
                   </div>
                   <div>

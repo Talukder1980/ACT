@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Heart, 
   TrendingUp, 
@@ -26,14 +26,20 @@ interface DonationTrackerProps {
   onOpenShare: (title: string, text: string) => void;
   onOpenQr: () => void;
   targetCausePreselect?: string;
+  donationPreset?: {
+    cause?: string;
+    amountBDT?: number;
+    triggerKey: number;
+  };
 }
 
 export const DonationTracker: React.FC<DonationTrackerProps> = ({ 
   onOpenShare, 
   onOpenQr,
-  targetCausePreselect
+  targetCausePreselect,
+  donationPreset
 }) => {
-  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord } = useContent();
+  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord, donations } = useContent();
   const campaigns = content.campaigns;
   const [recentDonors, setRecentDonors] = useState<DonorContribution[]>(INITIAL_RECENT_DONORS);
   const [currency, setCurrency] = useState<'BDT' | 'USD'>('BDT'); // 1 USD ~ 120 BDT
@@ -70,11 +76,53 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
   };
 
   const handleDonateFromSimulator = (amountBDT: number) => {
+    if (!campaigns.length) return;
     setDonationAmount(amountBDT);
     setCustomAmount(amountBDT.toString());
     setActiveCampaignForDonation(campaigns[0]);
     setReceiptData(null);
   };
+
+  useEffect(() => {
+    if (!donationPreset || !campaigns.length) return;
+    const causeLower = (donationPreset.cause || targetCausePreselect || '').toLowerCase();
+    const matched = causeLower
+      ? campaigns.find(
+          (c) =>
+            c.title.toLowerCase().includes(causeLower) ||
+            c.category.toLowerCase().includes(causeLower) ||
+            causeLower.includes(c.category.toLowerCase())
+        ) || campaigns[0]
+      : campaigns[0];
+    if (donationPreset.amountBDT && donationPreset.amountBDT > 0) {
+      setDonationAmount(donationPreset.amountBDT);
+      setCustomAmount(donationPreset.amountBDT.toString());
+    }
+    setActiveCampaignForDonation(matched);
+    setReceiptData(null);
+  }, [donationPreset?.triggerKey]);
+
+  const displayedRecentDonors = useMemo(() => {
+    const persistedAsContribs: DonorContribution[] = donations.slice(0, 6).map((d) => ({
+      id: d.id,
+      name: d.isAnonymous ? 'Anonymous Supporter' : d.donorName,
+      amountBDT: d.amountBDT,
+      campaignTitle: d.campaignTitle,
+      timeAgo: d.date,
+      isAnonymous: Boolean(d.isAnonymous)
+    }));
+    const seen = new Set<string>();
+    const combined: DonorContribution[] = [];
+    for (const item of [...recentDonors, ...persistedAsContribs]) {
+      const key = `${item.name}|${item.amountBDT}|${item.campaignTitle}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        combined.push(item);
+      }
+      if (combined.length >= 6) break;
+    }
+    return combined;
+  }, [recentDonors, donations]);
 
   const handleProcessDonation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,13 +285,13 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
             <div className="flex items-center justify-between text-xs font-semibold text-stone-700 mb-2">
               <span>Overall Campaign Fulfillment</span>
               <span className="font-mono text-emerald-900 font-bold tabular-nums">
-                {Math.round((totalRaisedOverall / totalTargetOverall) * 100)}% Funded
+                {totalTargetOverall > 0 ? Math.round((totalRaisedOverall / totalTargetOverall) * 100) : 0}% Funded
               </span>
             </div>
             <div className="w-full h-3 bg-stone-100 rounded-full overflow-hidden p-0.5 border border-stone-200">
               <div 
                 className="h-full bg-emerald-800 rounded-full transition-all duration-700 ease-out"
-                style={{ width: `${Math.min(100, Math.round((totalRaisedOverall / totalTargetOverall) * 100))}%` }}
+                style={{ width: `${totalTargetOverall > 0 ? Math.min(100, Math.round((totalRaisedOverall / totalTargetOverall) * 100)) : 0}%` }}
               />
             </div>
           </div>
@@ -259,7 +307,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
         {/* Campaign Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
           {campaigns.map((camp) => {
-            const percent = Math.min(100, Math.round((camp.raisedBDT / camp.targetBDT) * 100));
+            const percent = camp.targetBDT > 0 ? Math.min(100, Math.round((camp.raisedBDT / camp.targetBDT) * 100)) : 0;
             return (
               <div 
                 key={camp.id}
@@ -359,7 +407,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {recentDonors.map((donor) => (
+            {displayedRecentDonors.map((donor) => (
               <div 
                 key={donor.id}
                 className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 flex items-center justify-between text-xs"

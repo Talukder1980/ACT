@@ -876,7 +876,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateHero = (data: Partial<HeroContent>) => {
-    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, IMAGES.heroCommunityEmpowerment) } : data;
+    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, '') } : data;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
@@ -925,7 +925,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateBuildingProject = (data: Partial<BuildingProjectContent>) => {
-    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, IMAGES.buildingOrphanageWidows) } : data;
+    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, '') } : data;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
@@ -942,7 +942,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateCampaign = (id: string, updatedCampaign: Partial<Campaign>) => {
-    const normalized = updatedCampaign.image !== undefined ? { ...updatedCampaign, image: resolveAssetUrl(updatedCampaign.image, IMAGES.projectWinterPovertyAid) } : updatedCampaign;
+    const normalized = updatedCampaign.image !== undefined ? { ...updatedCampaign, image: resolveAssetUrl(updatedCampaign.image, '') } : updatedCampaign;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
@@ -1035,7 +1035,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateGalleryPhoto = (id: string, updatedPhoto: Partial<GalleryPhoto>) => {
-    const normalized = updatedPhoto.imageSrc !== undefined ? { ...updatedPhoto, imageSrc: resolveAssetUrl(updatedPhoto.imageSrc, IMAGES.heroCommunityEmpowerment) } : updatedPhoto;
+    const normalized = updatedPhoto.imageSrc !== undefined ? { ...updatedPhoto, imageSrc: resolveAssetUrl(updatedPhoto.imageSrc, '') } : updatedPhoto;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),

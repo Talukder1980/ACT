@@ -88,6 +88,8 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
     setSelectedTier(tier);
     setSelectedCauseOverride('');
     setActiveCertificate(null);
+    setResendStatus('idle');
+    setResendEmailAddress('');
     setIsPurchaseModalOpen(true);
   };
 
@@ -711,11 +713,11 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
                       <label className="block text-xs font-semibold text-stone-700 mb-1">
-                        Recipient Full Name *
+                        Recipient Full Name {deliveryOption !== 'purchaser' ? '*' : '(Optional)'}
                       </label>
                       <input
                         type="text"
-                        required
+                        required={deliveryOption !== 'purchaser'}
                         placeholder="e.g. Farzana Yasmin"
                         value={recipientName}
                         onChange={(e) => setRecipientName(e.target.value)}
@@ -724,11 +726,11 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-stone-700 mb-1">
-                        Recipient Email Address *
+                        Recipient Email Address {deliveryOption !== 'purchaser' ? '*' : '(Optional)'}
                       </label>
                       <input
                         type="email"
-                        required
+                        required={deliveryOption !== 'purchaser'}
                         placeholder="e.g. farzana@email.com"
                         value={recipientEmail}
                         onChange={(e) => setRecipientEmail(e.target.value)}

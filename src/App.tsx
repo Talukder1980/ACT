@@ -41,6 +41,11 @@ export default function App() {
     text: '',
     url: ''
   });
+  const [donationPreset, setDonationPreset] = useState<{
+    cause?: string;
+    amountBDT?: number;
+    triggerKey: number;
+  } | undefined>(undefined);
 
   // Accessibility state for older mobile devices & low-contrast screens
   const [highContrast, setHighContrast] = useState(false);
@@ -101,9 +106,12 @@ export default function App() {
           {/* 2. Official Mission & Vision Statements */}
           <MissionVision />
 
-          {/* 3. 16 Core Pillars of Action */}
+          {/* 3. Core Pillars of Action */}
           <PillarsGrid
-            onOpenDonate={(cause) => handleScrollTo('donations')}
+            onOpenDonate={(cause) => {
+              setDonationPreset({ cause, triggerKey: Date.now() });
+              handleScrollTo('donations');
+            }}
             onOpenShare={handleOpenShare}
           />
 
@@ -127,11 +135,15 @@ export default function App() {
           <DonationTracker
             onOpenShare={handleOpenShare}
             onOpenQr={handleOpenQr}
+            donationPreset={donationPreset}
           />
 
           {/* 7. Tax Benefits for Donors (NBR Bangladesh Statutory Rebate & Calculator) */}
           <TaxBenefitsSection
-            onOpenDonate={(amt) => handleScrollTo('donations')}
+            onOpenDonate={(amt) => {
+              setDonationPreset({ amountBDT: amt, triggerKey: Date.now() });
+              handleScrollTo('donations');
+            }}
             onOpenShare={handleOpenShare}
           />
 

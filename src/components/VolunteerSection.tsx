@@ -50,7 +50,7 @@ interface VolunteerSectionProps {
 }
 
 export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare }) => {
-  const { addVolunteerRecord } = useContent();
+  const { addVolunteerRecord, volunteers } = useContent();
   // 16 Core Areas of Action (Trust Pillars)
   const FOCUS_AREAS = [
     {
@@ -959,7 +959,17 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
               </div>
 
               <div className="space-y-3">
-                {recentCorps.slice(0, 4).map((vol) => (
+                {(() => {
+                  const combined = [...recentCorps];
+                  const seen = new Set(combined.map((v) => v.volunteerId));
+                  for (const v of volunteers) {
+                    if (!seen.has(v.volunteerId)) {
+                      seen.add(v.volunteerId);
+                      combined.push(v);
+                    }
+                  }
+                  return combined.slice(0, 4);
+                })().map((vol) => (
                   <div key={vol.volunteerId} className="p-3 bg-stone-50 rounded-xl border border-stone-100 space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
                       <strong className="text-stone-900 font-sans">{vol.fullName}</strong>

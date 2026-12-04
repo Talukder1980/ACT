@@ -27,7 +27,7 @@ interface MembershipSectionProps {
 }
 
 export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShare, onOpenQr }) => {
-  const { addMemberRecord } = useContent();
+  const { addMemberRecord, memberships } = useContent();
   const [activeTab, setActiveTab] = useState<'register' | 'certificate' | 'verify'>('register');
   
   // Registration Form State
@@ -146,7 +146,16 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
     const q = verifyQuery.trim().toLowerCase();
     if (!q) return;
 
-    const found = membersRegistry.find(m => 
+    const allMembers = [...membersRegistry];
+    const seenIds = new Set(allMembers.map((m) => m.memberId.toLowerCase()));
+    for (const m of memberships) {
+      if (!seenIds.has(m.memberId.toLowerCase())) {
+        seenIds.add(m.memberId.toLowerCase());
+        allMembers.push(m);
+      }
+    }
+
+    const found = allMembers.find(m => 
       m.memberId.toLowerCase() === q || 
       m.certificateSerial.toLowerCase() === q ||
       m.fullName.toLowerCase().includes(q)
