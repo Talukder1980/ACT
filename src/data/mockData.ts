@@ -1,10 +1,11 @@
 import { Pillar, Notice, Campaign, GiftCardTier, GalleryPhoto } from '../types';
+import { IMAGES } from '../assets/images';
 
 export const TRUST_NAME = "Afzal Charitable Trust";
 export const TRUST_ESTABLISHED = "2026";
 export const TRUST_MOTTO = "Compassion · Empowerment · Human Dignity";
 export const MEMBERSHIP_FEE_BDT = 250;
-export const TRUST_LOGO_SRC = "/src/assets/images/trust_logo_est_2026_1791221984888.jpg";
+export const TRUST_LOGO_SRC = IMAGES.trustLogoEst2026;
 
 export const bangladeshDistricts: string[] = [
   'Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur',
@@ -251,7 +252,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     targetBDT: 1500000,
     raisedBDT: 1125000,
     donorsCount: 384,
-    image: '/src/assets/images/project_winter_poverty_aid_1791208410622.jpg',
+    image: IMAGES.projectWinterPovertyAid,
     beneficiaries: '3,500 Families',
     urgency: 'Critical'
   },
@@ -263,7 +264,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     targetBDT: 850000,
     raisedBDT: 620000,
     donorsCount: 219,
-    image: '/src/assets/images/hero_community_empowerment_1791208356769.jpg',
+    image: IMAGES.heroCommunityEmpowerment,
     beneficiaries: '1,200 High School Students',
     urgency: 'Ongoing'
   },
@@ -275,7 +276,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     targetBDT: 1200000,
     raisedBDT: 980000,
     donorsCount: 312,
-    image: '/src/assets/images/project_medical_relief_1791208375776.jpg',
+    image: IMAGES.projectMedicalRelief,
     beneficiaries: '300 Elderly Patients',
     urgency: 'High'
   },
@@ -287,7 +288,7 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     targetBDT: 750000,
     raisedBDT: 580000,
     donorsCount: 178,
-    image: '/src/assets/images/project_vocational_skills_1791208393498.jpg',
+    image: IMAGES.projectVocationalSkills,
     beneficiaries: '50 Micro-Enterprises',
     urgency: 'Ongoing'
   }
@@ -413,7 +414,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'Education',
     location: 'Baniachong, Habiganj',
     date: 'February 2026',
-    imageSrc: '/src/assets/images/hero_community_empowerment_1791208356769.jpg',
+    imageSrc: IMAGES.heroCommunityEmpowerment,
     caption: 'Volunteer educators guiding village students with freshly provided STEM textbooks and digital learning kits in an open pavilion.',
     beneficiaryImpact: '140 Students Equipped'
   },
@@ -423,7 +424,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'Healthcare',
     location: 'Razarhat, Kurigram',
     date: 'January 2026',
-    imageSrc: '/src/assets/images/medical_camp_bangladesh_1791220934334.jpg',
+    imageSrc: IMAGES.medicalCampBangladesh,
     caption: 'Dedicated doctors performing cardiac screenings, diabetes tests, and distribution of essential medicines to elderly villagers.',
     beneficiaryImpact: '680 Elderly & Children Treated'
   },
@@ -433,7 +434,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'Empowerment',
     location: 'Tongi, Gazipur',
     date: 'March 2026',
-    imageSrc: '/src/assets/images/vocational_training_center_1791220945792.jpg',
+    imageSrc: IMAGES.vocationalTrainingCenter,
     caption: 'Third-gender and marginalized youths learning digital graphic skills and garment fabrication for independent sustainable livelihoods.',
     beneficiaryImpact: '45 Trainees Graduated'
   },
@@ -443,7 +444,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'Poverty Relief',
     location: 'Gaibandha River Islands',
     date: 'December 2025',
-    imageSrc: '/src/assets/images/winter_poverty_aid_1791220961101.jpg',
+    imageSrc: IMAGES.winterPovertyAid,
     caption: 'Distribution of thick thermal blankets and nutrient-rich food packs to river erosion affected families facing severe winter cold.',
     beneficiaryImpact: '1,200 Families Supported'
   }

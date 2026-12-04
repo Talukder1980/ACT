@@ -185,14 +185,14 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({ onOpenShare }) => {
                 <p>
                   For inquiries or physical submission of verified document dossiers, please visit 
                   the respective field branch or email the administrative secretariat at 
-                  <span className="font-mono text-emerald-900 font-bold ml-1">secretariat@afzalcharitabletrust.org.bd</span>.
+                  <span className="font-mono text-emerald-900 font-bold ml-1">{content.general.supportGmail || content.general.contactEmail}</span>.
                 </p>
               </div>
 
               <div className="pt-6 border-t border-stone-200 flex items-center justify-between text-xs text-stone-600">
                 <div>
                   <span className="block font-bold text-stone-900">{activeNoticeModal.signatory}</span>
-                  <span className="text-stone-500 font-serif italic">Afzal Charitable Trust, Bangladesh</span>
+                  <span className="text-stone-500 font-serif italic">{content.general.trustName}, Bangladesh</span>
                 </div>
                 <div className="text-right">
                   <span className="font-mono text-[11px] text-stone-400">Authenticated Gazette Record</span>

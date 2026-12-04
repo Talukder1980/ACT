@@ -39,6 +39,7 @@ import {
 import { useContent, CsvTableType } from '../context/ContentContext';
 import { Pillar, Campaign, Notice, GiftCardTier, GalleryPhoto } from '../types';
 import { TrustLogo } from './TrustLogo';
+import { IMAGES } from '../assets/images';
 
 export const AdminModal: React.FC = () => {
   const {
@@ -99,6 +100,7 @@ export const AdminModal: React.FC = () => {
   const [importJsonText, setImportJsonText] = useState('');
   const [importError, setImportError] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   // Database Tab States
   const [customSheetTitle, setCustomSheetTitle] = useState('Afzal Charitable Trust - Master Database 2026');
@@ -131,7 +133,7 @@ export const AdminModal: React.FC = () => {
     targetBDT: 1000000,
     raisedBDT: 250000,
     donorsCount: 45,
-    image: '/src/assets/images/project_winter_poverty_aid_1791208410622.jpg',
+    image: IMAGES.projectWinterPovertyAid,
     beneficiaries: '500 Families',
     urgency: 'High'
   });
@@ -159,7 +161,7 @@ export const AdminModal: React.FC = () => {
     category: 'Education',
     location: 'Sylhet, Bangladesh',
     date: 'April 2026',
-    imageSrc: '/src/assets/images/hero_community_empowerment_1791208356769.jpg',
+    imageSrc: IMAGES.heroCommunityEmpowerment,
     caption: '',
     beneficiaryImpact: '250 Beneficiaries'
   });
@@ -203,7 +205,7 @@ export const AdminModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
       <div 
         className="bg-stone-50 rounded-3xl max-w-6xl w-full h-[94vh] shadow-2xl border border-stone-300 overflow-hidden flex flex-col"
         role="dialog"
@@ -291,7 +293,7 @@ export const AdminModal: React.FC = () => {
               { id: 'general', label: '1. General & Contact', icon: Building2 },
               { id: 'hero', label: '2. Hero & Banner', icon: Sparkles },
               { id: 'mission', label: '3. Mission & Vision', icon: FileText },
-              { id: 'pillars', label: '4. 16 Core Pillars', icon: Layers },
+              { id: 'pillars', label: `4. ${content.pillars.length} Core Pillars`, icon: Layers },
               { id: 'building', label: '5. Sanctuary Building', icon: Building2 },
               { id: 'campaigns', label: '6. Donation Drives', icon: Heart },
               { id: 'notices', label: '7. Notice Board', icon: Info },
@@ -659,14 +661,14 @@ export const AdminModal: React.FC = () => {
                       <span className="text-xs text-stone-500">Preset Photos:</span>
                       <button
                         type="button"
-                        onClick={() => updateHero({ imageSrc: '/src/assets/images/hero_community_empowerment_1791208356769.jpg' })}
+                        onClick={() => updateHero({ imageSrc: IMAGES.heroCommunityEmpowerment })}
                         className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 text-[11px] rounded"
                       >
                         Community Empowerment Photo
                       </button>
                       <button
                         type="button"
-                        onClick={() => updateHero({ imageSrc: '/src/assets/images/hero_humanitarian_bangladesh_1791220911416.jpg' })}
+                        onClick={() => updateHero({ imageSrc: IMAGES.heroHumanitarianBangladesh })}
                         className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 text-[11px] rounded"
                       >
                         Humanitarian Relief Photo
@@ -914,19 +916,37 @@ export const AdminModal: React.FC = () => {
                             <Edit3 className="w-3 h-3" />
                             <span>{editingPillarId === pillar.id ? 'Close' : 'Edit'}</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (confirm(`Are you sure you want to delete pillar "${pillar.title}"?`)) {
-                                deletePillar(pillar.id);
-                                showToast('Pillar deleted');
-                              }
-                            }}
-                            className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
-                            title="Delete Pillar"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteKey === `pillar:${pillar.id}` ? (
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deletePillar(pillar.id);
+                                  setConfirmDeleteKey(null);
+                                  showToast('Pillar deleted');
+                                }}
+                                className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold rounded-lg"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteKey(null)}
+                                className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] rounded-lg"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteKey(`pillar:${pillar.id}`)}
+                              className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"
+                              title="Delete Pillar"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1270,18 +1290,37 @@ export const AdminModal: React.FC = () => {
                             >
                               {editingCampaignId === camp.id ? 'Close' : 'Edit'}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (confirm(`Delete campaign "${camp.title}"?`)) {
-                                  deleteCampaign(camp.id);
-                                  showToast('Campaign deleted');
-                                }
-                              }}
-                              className="p-1 text-stone-400 hover:text-rose-600 rounded"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            {confirmDeleteKey === `campaign:${camp.id}` ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    deleteCampaign(camp.id);
+                                    setConfirmDeleteKey(null);
+                                    showToast('Campaign deleted');
+                                  }}
+                                  className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold rounded-lg"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteKey(null)}
+                                  className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] rounded-lg"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteKey(`campaign:${camp.id}`)}
+                                className="p-1 text-stone-400 hover:text-rose-600 rounded"
+                                title="Delete Campaign"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
 
@@ -1464,18 +1503,37 @@ export const AdminModal: React.FC = () => {
                           >
                             {editingNoticeId === notice.id ? 'Close' : 'Edit'}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (confirm(`Delete notice "${notice.title}"?`)) {
-                                deleteNotice(notice.id);
-                                showToast('Notice deleted');
-                              }
-                            }}
-                            className="p-1 text-stone-400 hover:text-rose-600 rounded"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          {confirmDeleteKey === `notice:${notice.id}` ? (
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteNotice(notice.id);
+                                  setConfirmDeleteKey(null);
+                                  showToast('Notice deleted');
+                                }}
+                                className="px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold rounded-lg"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteKey(null)}
+                                className="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] rounded-lg"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteKey(`notice:${notice.id}`)}
+                              className="p-1 text-stone-400 hover:text-rose-600 rounded"
+                              title="Delete Notice"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -1727,18 +1785,37 @@ export const AdminModal: React.FC = () => {
                     <div key={photo.id} className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-stone-900">{photo.title}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirm(`Remove photo "${photo.title}"?`)) {
-                              deleteGalleryPhoto(photo.id);
-                              showToast('Photo removed');
-                            }
-                          }}
-                          className="text-stone-400 hover:text-rose-600 p-1"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {confirmDeleteKey === `photo:${photo.id}` ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteGalleryPhoto(photo.id);
+                                setConfirmDeleteKey(null);
+                                showToast('Photo removed');
+                              }}
+                              className="px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold rounded-md"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteKey(null)}
+                              className="px-2 py-0.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-[11px] rounded-md"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteKey(`photo:${photo.id}`)}
+                            className="text-stone-400 hover:text-rose-600 p-1"
+                            title="Remove Photo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
 
                       <div className="h-32 rounded-xl overflow-hidden bg-stone-100 border border-stone-200">
@@ -1964,13 +2041,13 @@ export const AdminModal: React.FC = () => {
                           Link Sheet
                         </button>
                       </div>
+                    </div>
+                  )}
 
-                      {syncStatusMessage && (
-                        <div className="p-2.5 rounded-xl bg-stone-100 text-[11px] font-mono text-stone-700 flex items-center gap-2">
-                          <Info className="w-3.5 h-3.5 text-stone-500 shrink-0" />
-                          <span>{syncStatusMessage}</span>
-                        </div>
-                      )}
+                  {syncStatusMessage && (
+                    <div className="p-2.5 rounded-xl bg-stone-100 text-[11px] font-mono text-stone-700 flex items-center gap-2">
+                      <Info className="w-3.5 h-3.5 text-stone-500 shrink-0" />
+                      <span>{syncStatusMessage}</span>
                     </div>
                   )}
 

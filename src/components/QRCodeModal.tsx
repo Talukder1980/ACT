@@ -14,7 +14,7 @@ interface QRCodeModalProps {
 export const QRCodeModal: React.FC<QRCodeModalProps> = ({
   isOpen,
   onClose,
-  targetUrl = 'https://afzalcharitabletrust.org.bd/donate',
+  targetUrl,
   title = 'Official Trust QR Code',
   subtitle = 'For Event Scanning, Field Volunteers & Printed Materials'
 }) => {

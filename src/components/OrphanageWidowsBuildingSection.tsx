@@ -30,15 +30,15 @@ interface OrphanageWidowsBuildingSectionProps {
 }
 
 export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSectionProps> = ({ onOpenShare }) => {
-  const { content, isAdminLoggedIn, openAdminTab } = useContent();
+  const { content, isAdminLoggedIn, openAdminTab, updateBuildingProject, addDonationRecord } = useContent();
   const bp = content.buildingProject;
   const [currency, setCurrency] = useState<'BDT' | 'USD'>('BDT');
   const BDT_TO_USD = 120;
 
   // Tracker State for the Building from CMS
   const targetBDT = bp.targetBDT;
-  const [raisedBDT, setRaisedBDT] = useState<number>(bp.raisedBDT);
-  const [totalBuildingDonors, setTotalBuildingDonors] = useState<number>(bp.donorsCount);
+  const raisedBDT = bp.raisedBDT;
+  const totalBuildingDonors = bp.donorsCount;
   const [bricksGifted, setBricksGifted] = useState<number>(24500);
 
   // Construction Stages
@@ -215,8 +215,22 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
         isAnonymous
       };
 
-      setRaisedBDT(prev => prev + finalAmountBDT);
-      setTotalBuildingDonors(prev => prev + 1);
+      updateBuildingProject({
+        raisedBDT: bp.raisedBDT + finalAmountBDT,
+        donorsCount: bp.donorsCount + 1
+      });
+      addDonationRecord({
+        receiptNo: certNo,
+        donorName: newRecord.donorName,
+        donorEmail: newRecord.donorEmail || undefined,
+        campaignTitle: `Sanctuary Building: ${selectedTier.title}`,
+        campaignId: 'orphanage-widows-building',
+        amountBDT: finalAmountBDT,
+        currency: 'BDT',
+        paymentMethod: 'Building Endowment Portal',
+        isAnonymous,
+        date: newRecord.date
+      });
       const addedBricks = selectedTier.brickCount ?? 0;
       if (addedBricks > 0) {
         setBricksGifted(prev => prev + addedBricks);

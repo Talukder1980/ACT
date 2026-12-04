@@ -252,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                         {item.label}
                                       </span>
                                       {item.badge && (
-                                        <span className="text-[9px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded border border-amber-200">
+                                        <span className="text-[9px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded border border-amber-200">
                                           {item.badge}
                                         </span>
                                       )}

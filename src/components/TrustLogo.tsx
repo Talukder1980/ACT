@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { IMAGES } from '../assets/images';
 
-export const TRUST_LOGO_IMAGE = '/src/assets/images/trust_logo_est_2026_1791221984888.jpg';
+export const TRUST_LOGO_IMAGE = IMAGES.trustLogoEst2026;
 
 interface TrustLogoProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';

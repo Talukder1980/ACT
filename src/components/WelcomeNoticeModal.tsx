@@ -92,7 +92,7 @@ export const WelcomeNoticeModal: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="w-full py-3.5 px-6 bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-98"
+            className="w-full py-3.5 px-6 bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98]"
           >
             <span>Continue to Website</span>
             <ArrowRight className="w-4 h-4" />

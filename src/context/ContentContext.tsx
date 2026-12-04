@@ -56,6 +56,7 @@ import {
   downloadCsvFile,
   parseCsv
 } from '../services/csvExport';
+import { IMAGES, resolveAssetUrl } from '../assets/images';
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   version: 1,
@@ -91,7 +92,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     headline: "Serving Humanity Across Bangladesh with",
     headlineHighlight: "Compassion & Dignity",
     subtitle: "Uplifting vulnerable families, destitute orphans, elderly widows, and underprivileged students through 19 foundational pillars of action, sustainable community relief, and institutional empowerment.",
-    imageSrc: "/src/assets/images/hero_community_empowerment_1791208356769.jpg",
+    imageSrc: IMAGES.heroCommunityEmpowerment,
     imageAlt: "Afzal Charitable Trust humanitarian community relief and education in Bangladesh",
     captionTitle: "Real-World Field Impact · Habiganj, Sylhet",
     captionSubtitle: "Providing scholarships and digital education supplies for rural youth in under-served communities.",
@@ -127,7 +128,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     location: "Baniachong, Habiganj District, Sylhet",
     currentPhase: "Phase 2: Structural Roof & Internal Masonry",
     completionTarget: "December 2026",
-    imageSrc: "/src/assets/images/building_orphanage_widows_1791220922823.jpg"
+    imageSrc: IMAGES.buildingOrphanageWidows
   },
   campaigns: INITIAL_CAMPAIGNS,
   notices: INITIAL_NOTICES,
@@ -280,6 +281,21 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           savedGeneral.phone = DEFAULT_SITE_CONTENT.general.phone;
           localStorage.setItem(phoneMigrationKey, '1');
         }
+        const normalizedCampaigns = (Array.isArray(parsed.campaigns) ? parsed.campaigns : INITIAL_CAMPAIGNS).map((c: Campaign) => ({
+          ...c,
+          image: resolveAssetUrl(c.image, IMAGES.projectWinterPovertyAid)
+        }));
+        const normalizedGallery = (Array.isArray(parsed.gallery) ? parsed.gallery : GALLERY_PHOTOS).map((p: GalleryPhoto) => ({
+          ...p,
+          imageSrc: resolveAssetUrl(p.imageSrc, IMAGES.heroCommunityEmpowerment)
+        }));
+        savedGeneral.logoSrc = resolveAssetUrl(savedGeneral.logoSrc, TRUST_LOGO_SRC);
+        savedHero.imageSrc = resolveAssetUrl(savedHero.imageSrc, IMAGES.heroCommunityEmpowerment);
+        const savedBuilding = {
+          ...DEFAULT_SITE_CONTENT.buildingProject,
+          ...parsed.buildingProject,
+          imageSrc: resolveAssetUrl(parsed.buildingProject?.imageSrc, IMAGES.buildingOrphanageWidows)
+        };
         return {
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
@@ -287,7 +303,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           general: savedGeneral,
           hero: savedHero,
           missionVision: { ...DEFAULT_SITE_CONTENT.missionVision, ...parsed.missionVision },
-          buildingProject: { ...DEFAULT_SITE_CONTENT.buildingProject, ...parsed.buildingProject },
+          buildingProject: savedBuilding,
+          campaigns: normalizedCampaigns,
+          gallery: normalizedGallery,
           taxBenefits: { ...DEFAULT_SITE_CONTENT.taxBenefits, ...parsed.taxBenefits }
         };
       }
@@ -858,10 +876,11 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateHero = (data: Partial<HeroContent>) => {
+    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, IMAGES.heroCommunityEmpowerment) } : data;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      hero: { ...prev.hero, ...data }
+      hero: { ...prev.hero, ...normalized }
     }));
   };
 
@@ -906,10 +925,11 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateBuildingProject = (data: Partial<BuildingProjectContent>) => {
+    const normalized = data.imageSrc !== undefined ? { ...data, imageSrc: resolveAssetUrl(data.imageSrc, IMAGES.buildingOrphanageWidows) } : data;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      buildingProject: { ...prev.buildingProject, ...data }
+      buildingProject: { ...prev.buildingProject, ...normalized }
     }));
   };
 
@@ -922,18 +942,23 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateCampaign = (id: string, updatedCampaign: Partial<Campaign>) => {
+    const normalized = updatedCampaign.image !== undefined ? { ...updatedCampaign, image: resolveAssetUrl(updatedCampaign.image, IMAGES.projectWinterPovertyAid) } : updatedCampaign;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      campaigns: prev.campaigns.map(c => c.id === id ? { ...c, ...updatedCampaign } : c)
+      campaigns: prev.campaigns.map(c => c.id === id ? { ...c, ...normalized } : c)
     }));
   };
 
   const addCampaign = (campaign: Campaign) => {
+    const normalized: Campaign = {
+      ...campaign,
+      image: resolveAssetUrl(campaign.image, IMAGES.projectWinterPovertyAid)
+    };
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      campaigns: [campaign, ...prev.campaigns]
+      campaigns: [normalized, ...prev.campaigns]
     }));
   };
 
@@ -1010,18 +1035,23 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const updateGalleryPhoto = (id: string, updatedPhoto: Partial<GalleryPhoto>) => {
+    const normalized = updatedPhoto.imageSrc !== undefined ? { ...updatedPhoto, imageSrc: resolveAssetUrl(updatedPhoto.imageSrc, IMAGES.heroCommunityEmpowerment) } : updatedPhoto;
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      gallery: prev.gallery.map(p => p.id === id ? { ...p, ...updatedPhoto } : p)
+      gallery: prev.gallery.map(p => p.id === id ? { ...p, ...normalized } : p)
     }));
   };
 
   const addGalleryPhoto = (photo: GalleryPhoto) => {
+    const normalized: GalleryPhoto = {
+      ...photo,
+      imageSrc: resolveAssetUrl(photo.imageSrc, IMAGES.heroCommunityEmpowerment)
+    };
     setContent(prev => ({
       ...prev,
       lastUpdated: new Date().toISOString(),
-      gallery: [photo, ...prev.gallery]
+      gallery: [normalized, ...prev.gallery]
     }));
   };
 
@@ -1042,14 +1072,38 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     try {
       const parsed = JSON.parse(jsonString);
       if (!parsed || typeof parsed !== 'object') return false;
+      const mergedGeneral = {
+        ...DEFAULT_SITE_CONTENT.general,
+        ...parsed.general,
+        logoSrc: resolveAssetUrl(parsed.general?.logoSrc, TRUST_LOGO_SRC)
+      };
+      const mergedHero = {
+        ...DEFAULT_SITE_CONTENT.hero,
+        ...parsed.hero,
+        imageSrc: resolveAssetUrl(parsed.hero?.imageSrc, IMAGES.heroCommunityEmpowerment)
+      };
+      const mergedBuilding = {
+        ...DEFAULT_SITE_CONTENT.buildingProject,
+        ...parsed.buildingProject,
+        imageSrc: resolveAssetUrl(parsed.buildingProject?.imageSrc, IMAGES.buildingOrphanageWidows)
+      };
+      const mergedCampaigns = Array.isArray(parsed.campaigns)
+        ? parsed.campaigns.map((c: Campaign) => ({ ...c, image: resolveAssetUrl(c.image, IMAGES.projectWinterPovertyAid) }))
+        : DEFAULT_SITE_CONTENT.campaigns;
+      const mergedGallery = Array.isArray(parsed.gallery)
+        ? parsed.gallery.map((p: GalleryPhoto) => ({ ...p, imageSrc: resolveAssetUrl(p.imageSrc, IMAGES.heroCommunityEmpowerment) }))
+        : DEFAULT_SITE_CONTENT.gallery;
+
       const merged: SiteContent = {
         ...DEFAULT_SITE_CONTENT,
         ...parsed,
         lastUpdated: new Date().toISOString(),
-        general: { ...DEFAULT_SITE_CONTENT.general, ...parsed.general },
-        hero: { ...DEFAULT_SITE_CONTENT.hero, ...parsed.hero },
+        general: mergedGeneral,
+        hero: mergedHero,
         missionVision: { ...DEFAULT_SITE_CONTENT.missionVision, ...parsed.missionVision },
-        buildingProject: { ...DEFAULT_SITE_CONTENT.buildingProject, ...parsed.buildingProject },
+        buildingProject: mergedBuilding,
+        campaigns: mergedCampaigns,
+        gallery: mergedGallery,
         taxBenefits: { ...DEFAULT_SITE_CONTENT.taxBenefits, ...parsed.taxBenefits }
       };
       setContent(merged);

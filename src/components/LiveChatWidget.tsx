@@ -60,17 +60,27 @@ export const LiveChatWidget: React.FC = () => {
     }
   ];
 
+  const openExternalLink = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleSend = (platform: 'whatsapp' | 'messenger', textToSend?: string) => {
     const message = (textToSend || userMessage).trim() || 'Hello Afzal Charitable Trust, I am contacting you through your official website.';
     const encoded = encodeURIComponent(message);
 
     if (platform === 'whatsapp') {
       const url = `https://wa.me/${TRUST_WHATSAPP_NUMBER}?text=${encoded}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      openExternalLink(url);
     } else {
       // Facebook Messenger direct URL
       const url = `https://m.me/${TRUST_MESSENGER_PAGE}?ref=${encodeURIComponent('web_chat')}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      openExternalLink(url);
     }
 
     setQuickSentNotice(true);

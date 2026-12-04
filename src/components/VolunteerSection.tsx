@@ -752,7 +752,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-950 border border-amber-200">
+                                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 border border-amber-200">
                                     Pillar {area.pillarNo}
                                   </span>
                                   <span className="text-[9px] font-sans font-medium text-stone-500 uppercase tracking-wide">
@@ -847,7 +847,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                 <button
                   type="submit"
                   disabled={isSubmitting || !agreedToCharter}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-98 disabled:opacity-60"
+                  className="w-full py-3.5 px-6 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <span>Registering Volunteer & Generating Field Pass...</span>

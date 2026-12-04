@@ -158,11 +158,6 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
     }
   };
 
-  const bangladeshDistricts = [
-    'Dhaka', 'Chittagong', 'Sylhet', 'Rajshahi', 'Khulna', 'Barisal', 'Rangpur', 'Mymensingh',
-    'Comilla', 'Gazipur', 'Narayanganj', 'Habiganj', 'Kurigram', 'Bogra', 'Jessore', 'Cox\'s Bazar'
-  ];
-
   return (
     <section className="py-16 sm:py-20 bg-stone-100/70 border-b border-stone-200" id="membership">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -432,7 +427,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                   <button
                     type="submit"
                     disabled={isProcessing}
-                    className="w-full py-3.5 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-98 disabled:opacity-70"
+                    className="w-full py-3.5 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-70"
                   >
                     {isProcessing ? (
                       <span>Verifying & Issuing Certificate...</span>

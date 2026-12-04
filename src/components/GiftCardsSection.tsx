@@ -315,7 +315,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                   </div>
 
                   {/* Impact Description with High Legibility */}
-                  <p className="text-xs text-white/90 leading-relaxed bg-black/20 p-3 rounded-xl backdrop-blur-2xs border border-white/10 mb-6">
+                  <p className="text-xs text-white/90 leading-relaxed bg-black/20 p-3 rounded-xl backdrop-blur-xs border border-white/10 mb-6">
                     {tier.impactDescription}
                   </p>
                 </div>
@@ -413,7 +413,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                     <span className="text-xs uppercase tracking-wider font-bold text-white/80">
                       {selectedTier.causePillar} · {selectedTier.tierName}
                     </span>
-                    <span className="px-2 py-0.2 rounded-full bg-black/20 text-[10px] font-mono text-white">
+                    <span className="px-2 py-0.5 rounded-full bg-black/20 text-[10px] font-mono text-white">
                       {selectedTier.fontFamilyName}
                     </span>
                   </div>
@@ -472,7 +472,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                 <div className="certificate-print-area p-5 sm:p-7 bg-[#FAF9F5] border-4 border-amber-600/70 rounded-3xl shadow-md text-stone-900 relative overflow-hidden">
                   
                   {/* Decorative Border & Seal */}
-                  <div className="border-2 border-stone-300/80 p-5 sm:p-6 rounded-2xl space-y-5 bg-white/70 backdrop-blur-2xs">
+                  <div className="border-2 border-stone-300/80 p-5 sm:p-6 rounded-2xl space-y-5 bg-white/70 backdrop-blur-xs">
                     
                     {/* Certificate Top Header */}
                     <div className="text-center space-y-1.5 pb-4 border-b border-stone-200">
@@ -947,7 +947,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
       {/* SIMULATED DISPATCHED EMAIL PREVIEW MODAL */}
       {/* ========================================================================= */}
       {isEmailPreviewOpen && activeCertificate && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-stone-300 overflow-hidden flex flex-col max-h-[90vh]">
             {/* Email Client Header */}
             <div className="p-4 bg-stone-900 text-white flex items-center justify-between text-xs">

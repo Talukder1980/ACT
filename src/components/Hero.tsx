@@ -175,7 +175,7 @@ export const Hero: React.FC<HeroProps> = ({
                   Latest Notice
                 </span>
                 <span className="truncate font-medium text-stone-800">
-                  Annual Meritorious Scholarship 2026 Applications Now Open
+                  {content.notices[0]?.title || 'Annual Meritorious Scholarship 2026 Applications Now Open'}
                 </span>
               </div>
               <a
