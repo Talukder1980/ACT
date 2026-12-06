@@ -17,7 +17,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 }) => {
   const { content } = useContent();
   const [activeTab, setActiveTab] = useState<'privacy' | 'terms'>(initialTab);
-  const regNo = content.general.trustDeedReg || content.general.regNumber || 'ACT-07';
+  const regNo = content.general.trustDeedReg || content.general.regNumber || 'ACT-08';
   const hqAddr = content.general.hqAddress || content.general.address || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh';
   const trustName = content.general.trustName || TRUST_NAME;
 

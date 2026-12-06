@@ -27,6 +27,7 @@ import { AdminModal } from './components/AdminModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import { AdminFloatingToolbar } from './components/AdminFloatingToolbar';
 import { WelcomeNoticeModal } from './components/WelcomeNoticeModal';
+import { FirestoreErrorBoundary } from './components/FirestoreErrorBoundary';
 
 export default function App() {
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
@@ -78,7 +79,8 @@ export default function App() {
   const contrastClass = highContrast ? 'contrast-125 saturate-125' : '';
 
   return (
-    <ContentProvider>
+    <FirestoreErrorBoundary>
+      <ContentProvider>
       <div className={`min-h-screen flex flex-col bg-[#FAFAF8] text-[#1C1917] ${fontSizeClass} ${contrastClass}`}>
         {/* Skip to Content for Screen Readers & Keyboard navigation */}
         <a 
@@ -213,5 +215,6 @@ export default function App() {
         <WelcomeNoticeModal />
       </div>
     </ContentProvider>
+    </FirestoreErrorBoundary>
   );
 }

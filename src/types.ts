@@ -154,6 +154,7 @@ export interface VolunteerRegistration {
   availability: 'Weekends Only' | 'Emergency / Rapid Deployment' | 'Flexible Weekdays' | 'Remote / Digital Only';
   motivationNote?: string;
   joinedDate: string;
+  status?: 'Active' | 'Pending' | 'Verified';
 }
 
 export interface GeneralContent {

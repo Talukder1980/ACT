@@ -1,0 +1,466 @@
+{
+  "entities": {
+    "VolunteerRegistration": {
+      "title": "VolunteerRegistration",
+      "description": "Private volunteer registration dossier containing contact PII and humanitarian expertise.",
+      "type": "object",
+      "properties": {
+        "volunteerId": {
+          "type": "string",
+          "description": "Unique Volunteer Credential ID",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Volunteer legal full name",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Volunteer contact email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "Volunteer mobile phone number",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "district": {
+          "type": "string",
+          "description": "Stationed district in Bangladesh",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "primaryExpertise": {
+          "type": "string",
+          "description": "Primary humanitarian skill or profession",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "secondarySkills": {
+          "type": "string",
+          "description": "Optional additional skills",
+          "maxLength": 200
+        },
+        "selectedFocusAreas": {
+          "type": "array",
+          "description": "Selected humanitarian pillars (max 19)"
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "Weekends Only",
+            "Emergency / Rapid Deployment",
+            "Flexible Weekdays",
+            "Remote / Digital Only"
+          ],
+          "maxLength": 64
+        },
+        "motivationNote": {
+          "type": "string",
+          "description": "Volunteer statement of purpose",
+          "maxLength": 600
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "Display enlistment date",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Pending", "Verified"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "volunteerId",
+        "fullName",
+        "email",
+        "phone",
+        "district",
+        "primaryExpertise",
+        "selectedFocusAreas",
+        "availability",
+        "joinedDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MembershipSubscription": {
+      "title": "MembershipSubscription",
+      "description": "Private 250 BDT Lifetime Membership subscription record containing contact PII.",
+      "type": "object",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "certificateSerial": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "occupation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "bloodGroup": {
+          "type": "string",
+          "enum": ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"],
+          "maxLength": 8
+        },
+        "registrationDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "validUntil": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "membershipFeeBDT": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Pending", "Verified"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "memberId",
+        "certificateSerial",
+        "fullName",
+        "email",
+        "phone",
+        "district",
+        "occupation",
+        "bloodGroup",
+        "registrationDate",
+        "validUntil",
+        "membershipFeeBDT",
+        "paymentMethod",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicMemberSummary": {
+      "title": "PublicMemberSummary",
+      "description": "PII-free membership verification record readable by exact Member ID for certificate QR validation.",
+      "type": "object",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "certificateSerial": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "registrationDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "validUntil": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "membershipFeeBDT": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Pending", "Verified"],
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "memberId",
+        "certificateSerial",
+        "fullName",
+        "district",
+        "registrationDate",
+        "validUntil",
+        "membershipFeeBDT",
+        "status",
+        "createdAt"
+      ]
+    },
+    "DonationReceive": {
+      "title": "DonationReceive",
+      "description": "Private donation receive record containing full payment receipt details and optional donor contact PII.",
+      "type": "object",
+      "properties": {
+        "donationId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receiptNo": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "donorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "donorEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "donorPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "amountBDT": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["BDT", "USD"],
+          "maxLength": 16
+        },
+        "campaignTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "campaignId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Verified"],
+          "maxLength": 24
+        },
+        "isAnonymous": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "donationId",
+        "receiptNo",
+        "date",
+        "donorName",
+        "amountBDT",
+        "currency",
+        "campaignTitle",
+        "paymentMethod",
+        "status",
+        "isAnonymous",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicDonorFeed": {
+      "title": "PublicDonorFeed",
+      "description": "PII-free public donation acknowledgment entry displayed on the live transparency feed.",
+      "type": "object",
+      "properties": {
+        "donationId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receiptNo": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amountBDT": {
+          "type": "number"
+        },
+        "campaignTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "date": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "isAnonymous": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "donationId",
+        "receiptNo",
+        "displayName",
+        "amountBDT",
+        "campaignTitle",
+        "date",
+        "isAnonymous",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Board of Trustees administrator profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/volunteers/{volunteerId}": {
+      "schema": { "$ref": "#/entities/VolunteerRegistration" },
+      "description": "Private volunteer registration records including contact PII."
+    },
+    "/memberships/{memberId}": {
+      "schema": { "$ref": "#/entities/MembershipSubscription" },
+      "description": "Private membership subscription records including contact PII."
+    },
+    "/public_members/{memberId}": {
+      "schema": { "$ref": "#/entities/PublicMemberSummary" },
+      "description": "PII-free member certificate lookup summaries."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/DonationReceive" },
+      "description": "Private donation receive ledger including donor email and phone."
+    },
+    "/public_donors/{donationId}": {
+      "schema": { "$ref": "#/entities/PublicDonorFeed" },
+      "description": "PII-free recent donation feed entries."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trust administrators authorized to manage operational databases."
+    }
+  }
+}

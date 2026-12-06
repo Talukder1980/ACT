@@ -18,7 +18,9 @@ import { generateQrDataUrl } from '../utils/qrGenerator';
 import { MemberRecord } from '../types';
 import { MEMBERSHIP_FEE_BDT, TRUST_NAME, TRUST_MOTTO, TRUST_LOGO_SRC, bangladeshDistricts } from '../data/mockData';
 import { TrustLogo } from './TrustLogo';
+import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
 import { useContent } from '../context/ContentContext';
+import { verifyPublicMemberInFirestore } from '../services/firestoreDb';
 import { IMAGES, applyImageFallback } from '../assets/images';
 
 interface MembershipSectionProps {
@@ -48,6 +50,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
   // Verify Search State
   const [verifyQuery, setVerifyQuery] = useState('');
   const [verifyResult, setVerifyResult] = useState<MemberRecord | null | 'not_found'>(null);
+  const [isVerifyingRemote, setIsVerifyingRemote] = useState(false);
 
   // Pre-seeded verified member list for lookup testing
   const [membersRegistry, setMembersRegistry] = useState<MemberRecord[]>([
@@ -141,9 +144,10 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
     window.print();
   };
 
-  const handleVerifySearch = (e: React.FormEvent) => {
+  const handleVerifySearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const q = verifyQuery.trim().toLowerCase();
+    const rawQuery = verifyQuery.trim();
+    const q = rawQuery.toLowerCase();
     if (!q) return;
 
     const allMembers = [...membersRegistry];
@@ -163,8 +167,17 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
 
     if (found) {
       setVerifyResult(found);
-    } else {
+      return;
+    }
+
+    setIsVerifyingRemote(true);
+    try {
+      const remoteMember = await verifyPublicMemberInFirestore(rawQuery);
+      setVerifyResult(remoteMember || 'not_found');
+    } catch {
       setVerifyResult('not_found');
+    } finally {
+      setIsVerifyingRemote(false);
     }
   };
 
@@ -608,23 +621,19 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                     </span>
                   </div>
 
-                  {/* Right: Signatures & Seal */}
-                  <div className="text-right space-y-3">
-                    <div>
-                      <div className="font-serif italic text-base sm:text-lg font-bold text-stone-900">
-                        Afzal Hossain
-                      </div>
-                      <div className="w-32 ml-auto border-b border-stone-500 pt-0.5" />
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-stone-600 mt-0.5">
-                        Chairman, Board of Trustees
-                      </div>
-                    </div>
+                  {/* Right: Official Seal Behind Signature */}
+                  <div className="flex flex-col items-center sm:items-end justify-end gap-3">
+                    <OfficialAuthorizationBlock
+                      size="lg"
+                      signerName="Sanower Hossain Talukder"
+                      signerTitle="President, Board of Trustees"
+                    />
 
-                    <div>
-                      <div className="font-serif italic text-sm text-stone-800">
+                    <div className="text-center sm:text-right pt-1">
+                      <div className="font-serif italic text-xs sm:text-sm text-stone-800">
                         Nurul Amin FCA
                       </div>
-                      <div className="w-28 ml-auto border-b border-stone-400 pt-0.5" />
+                      <div className="w-28 sm:ml-auto border-b border-stone-400 pt-0.5" />
                       <div className="text-[9px] font-semibold uppercase tracking-wider text-stone-500 mt-0.5">
                         Secretary General & Trustee
                       </div>
@@ -668,9 +677,10 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
               />
               <button
                 type="submit"
-                className="py-2.5 px-5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-colors"
+                disabled={isVerifyingRemote}
+                className="py-2.5 px-5 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold transition-colors disabled:opacity-60"
               >
-                Verify
+                {isVerifyingRemote ? 'Verifying...' : 'Verify'}
               </button>
             </form>
 

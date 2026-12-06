@@ -32,6 +32,7 @@ import { GIFT_CARD_TIERS, TRUST_NAME, TRUST_MOTTO, TRUST_ESTABLISHED } from '../
 import { GiftCardTier, PurchasedGiftCard } from '../types';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
+import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
 import { useContent } from '../context/ContentContext';
 
 interface GiftCardsSectionProps {
@@ -47,7 +48,7 @@ const RECENT_COMMUNITY_GIFTS = [
 ];
 
 export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare }) => {
-  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord } = useContent();
+  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord, addDonationRecord } = useContent();
   const giftCardTiers = content.giftCards;
   // Selected Tier (default $25)
   const [selectedTier, setSelectedTier] = useState<GiftCardTier>(giftCardTiers[2] || GIFT_CARD_TIERS[2]);
@@ -153,8 +154,21 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
 
       setCertificateQrUrl(qrUrl);
       setActiveCertificate(cardRecord);
-      // Persist to separate operational database and Google Sheet sync queue
+      // Persist to Gift Cards operational state and unified Donation Receive database
       addGiftCardRecord(cardRecord);
+      addDonationRecord({
+        receiptNo: certificateNumber,
+        date: cardRecord.datePurchased,
+        donorName: cardRecord.purchaserName,
+        donorEmail: cardRecord.purchaserEmail,
+        amountBDT: cardRecord.approxBDT,
+        currency: 'USD',
+        campaignTitle: `Gift Card (${cardRecord.tierName}): ${effectiveCause}`,
+        campaignId: 'charitable-gift-card',
+        paymentMethod: cardRecord.paymentMethod,
+        status: 'Verified',
+        isAnonymous: false,
+      });
       setIsSubmitting(false);
       setDispatchStage('');
 
@@ -387,7 +401,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
               </span>
             </div>
             <span className="font-mono text-emerald-900 font-bold text-[11px] shrink-0">
-              Trust Deed {content.general.trustDeedReg || 'ACT-07'}
+              Trust Deed {content.general.trustDeedReg || 'ACT-08'}
             </span>
           </div>
         </div>
@@ -488,7 +502,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                         {TRUST_NAME}
                       </h3>
                       <div className="text-xs font-serif italic text-stone-600">
-                        {TRUST_MOTTO} · Est. {TRUST_ESTABLISHED} · Trust Deed Reg. No. {content.general.trustDeedReg || 'ACT-07'}
+                        {TRUST_MOTTO} · Est. {TRUST_ESTABLISHED} · Trust Deed Reg. No. {content.general.trustDeedReg || 'ACT-08'}
                       </div>
                     </div>
 
@@ -537,8 +551,8 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                       </div>
                     )}
 
-                    {/* Bottom Metadata & Scannable QR Verification */}
-                    <div className="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                    {/* Bottom Metadata, Seal, President Signature & Scannable QR Verification */}
+                    <div className="pt-4 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-4 text-xs">
                       <div className="text-left space-y-1">
                         <div>
                           <span className="text-[10px] text-stone-500 block uppercase font-bold tracking-wider">Certificate Serial</span>
@@ -561,6 +575,14 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
                           </span>
                         </div>
                       )}
+
+                      <div className="flex items-end justify-center sm:justify-end shrink-0">
+                        <OfficialAuthorizationBlock
+                          size="md"
+                          signerName="Sanower Hossain Talukder"
+                          signerTitle="President, Board of Trustees"
+                        />
+                      </div>
                     </div>
 
                   </div>
@@ -934,7 +956,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
 
                   <div className="text-center text-[11px] text-stone-500 flex items-center justify-center gap-2">
                     <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Official direct gateway. Tamper-proof certificate generated with Trust Deed {content.general.trustDeedReg || 'ACT-07'}.</span>
+                    <span>Official direct gateway. Tamper-proof certificate generated with Trust Deed {content.general.trustDeedReg || 'ACT-08'}.</span>
                   </div>
                 </div>
 
@@ -1036,7 +1058,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
               <div className="pt-4 border-t border-stone-200 text-[11px] text-stone-500 space-y-1">
                 <div>{content.general.trustName} · Registered Non-Profit Charter, Bangladesh</div>
                 <div>Headquarters: {content.general.hqAddress || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh'}</div>
-                <div>Web: https://afzalcharitabletrust.org.bd · Direct Gateway Trust Deed {content.general.trustDeedReg || 'ACT-07'}</div>
+                <div>Web: https://afzalcharitabletrust.org.bd · Direct Gateway Trust Deed {content.general.trustDeedReg || 'ACT-08'}</div>
               </div>
             </div>
 

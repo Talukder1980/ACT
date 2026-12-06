@@ -18,6 +18,7 @@ import { INITIAL_CAMPAIGNS, INITIAL_RECENT_DONORS } from '../data/mockData';
 import { Campaign, DonorContribution } from '../types';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
+import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
 import { ImpactCounter } from './ImpactCounter';
 import { useContent } from '../context/ContentContext';
 import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
@@ -39,7 +40,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
   targetCausePreselect,
   donationPreset
 }) => {
-  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord, donations } = useContent();
+  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord, donations, publicDonors } = useContent();
   const campaigns = content.campaigns;
   const [recentDonors, setRecentDonors] = useState<DonorContribution[]>(INITIAL_RECENT_DONORS);
   const [currency, setCurrency] = useState<'BDT' | 'USD'>('BDT'); // 1 USD ~ 120 BDT
@@ -51,6 +52,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
   const [customAmount, setCustomAmount] = useState<string>('');
   const [donorName, setDonorName] = useState<string>('');
   const [donorEmail, setDonorEmail] = useState<string>('');
+  const [donorPhone, setDonorPhone] = useState<string>('');
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
   const [payMethod, setPayMethod] = useState<string>('bKash');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -113,7 +115,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
     }));
     const seen = new Set<string>();
     const combined: DonorContribution[] = [];
-    for (const item of [...recentDonors, ...persistedAsContribs]) {
+    for (const item of [...publicDonors, ...recentDonors, ...persistedAsContribs]) {
       const key = `${item.name}|${item.amountBDT}|${item.campaignTitle}`;
       if (!seen.has(key)) {
         seen.add(key);
@@ -122,7 +124,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
       if (combined.length >= 6) break;
     }
     return combined;
-  }, [recentDonors, donations]);
+  }, [publicDonors, recentDonors, donations]);
 
   const handleProcessDonation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,16 +146,18 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
         donorsCount: activeCampaignForDonation.donorsCount + 1
       });
 
-      // Persist to separate operational database (stored locally & queued for Google Sheets)
+      // Persist to Cloud Firestore, local database & Google Sheets queue
       addDonationRecord({
         receiptNo,
         donorName: donorDisplay,
         donorEmail: donorEmail.trim() || undefined,
+        donorPhone: donorPhone.trim() || undefined,
         campaignTitle: activeCampaignForDonation.title,
         campaignId: activeCampaignForDonation.id,
         amountBDT: finalAmount,
         currency: 'BDT',
         paymentMethod: payMethod || 'bKash / Mobile Banking',
+        status: 'Verified',
         isAnonymous,
         date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
       });
@@ -508,14 +512,21 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-stone-200 flex items-center justify-between">
+                  <div className="pt-3 border-t border-stone-200 flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <p className="text-[10px] text-stone-500 max-w-[200px]">
+                      <p className="text-[10px] text-stone-500 max-w-[180px]">
                         Allocated to: {receiptData.campaign}
                       </p>
                     </div>
+                    <div className="flex items-end justify-center">
+                      <OfficialAuthorizationBlock
+                        size="sm"
+                        signerName="Sanower Hossain Talukder"
+                        signerTitle="President, Board of Trustees"
+                      />
+                    </div>
                     {receiptData.qrUrl && (
-                      <img src={receiptData.qrUrl} alt="Receipt QR" className="w-14 h-14 rounded" />
+                      <img src={receiptData.qrUrl} alt="Receipt QR" className="w-14 h-14 rounded border border-stone-200" />
                     )}
                   </div>
                 </div>
@@ -592,6 +603,33 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
                       onChange={(e) => setDonorName(e.target.value)}
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 disabled:opacity-50"
                     />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                        Email (for Tax Receipt)
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="e.g. donor@email.com"
+                        value={donorEmail}
+                        onChange={(e) => setDonorEmail(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-700"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">
+                        Mobile Phone (Optional)
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder="e.g. 01712 345678"
+                        value={donorPhone}
+                        onChange={(e) => setDonorPhone(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-700"
+                      />
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-2">

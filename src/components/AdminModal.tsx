@@ -34,7 +34,9 @@ import {
   FileUp,
   Mail,
   UserCheck,
-  CheckCircle2
+  CheckCircle2,
+  Search,
+  Users
 } from 'lucide-react';
 import { useContent, CsvTableType } from '../context/ContentContext';
 import { Pillar, Campaign, Notice, GiftCardTier, GalleryPhoto } from '../types';
@@ -82,6 +84,16 @@ export const AdminModal: React.FC = () => {
     volunteers,
     giftCards,
     subscribers,
+    isFirestoreAdmin,
+    isSyncingFirestore,
+    firestoreError,
+    updateVolunteerRecordStatus,
+    updateMembershipRecordStatus,
+    updateDonationRecordStatus,
+    deleteVolunteerRecord,
+    deleteMembershipRecord,
+    deleteDonationRecord,
+    syncLocalDatabaseToFirestore,
     downloadTableCsv,
     importTableCsv,
     googleUser,
@@ -103,6 +115,9 @@ export const AdminModal: React.FC = () => {
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   // Database Tab States
+  const [dbCollectionTab, setDbCollectionTab] = useState<'donations' | 'memberships' | 'volunteers'>('donations');
+  const [dbSearchQuery, setDbSearchQuery] = useState('');
+  const [confirmDbDeleteKey, setConfirmDbDeleteKey] = useState<string | null>(null);
   const [customSheetTitle, setCustomSheetTitle] = useState('Afzal Charitable Trust - Master Database 2026');
   const [manualSheetId, setManualSheetId] = useState('');
   const [selectedCsvType, setSelectedCsvType] = useState<CsvTableType>('donations');
@@ -1839,28 +1854,553 @@ export const AdminModal: React.FC = () => {
             )}
 
             {/* ======================================================== */}
-            {/* TAB 11: CLOUD GOOGLE SHEETS & CSV DATABASE               */}
+            {/* TAB 11: CLOUD FIRESTORE, GOOGLE SHEETS & CSV DATABASE    */}
             {/* ======================================================== */}
             {activeAdminTab === 'database' && (
-              <div className="max-w-4xl space-y-6">
+              <div className="max-w-5xl space-y-6">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 font-mono text-[10px] font-bold uppercase tracking-wider border border-emerald-300">
-                      External Database Architecture
+                      Cloud Firestore Database
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-950 font-mono text-[10px] font-bold uppercase tracking-wider border border-blue-300">
-                      Google Sheets v4 API
+                      Google Sheets v4 API & CSV
                     </span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 mt-2">
-                    Separate Cloud Database: Google Sheets & CSV Files
+                    Trust Operations Database Console
                   </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-1">
-                    Store, manage, and continuously synchronize all website records (donations, lifetime members, volunteers, gift cards, subscribers, and site content) in a separate Google Sheets database or download individual CSV spreadsheet files.
+                    Live centralized database storing volunteer registrations, lifetime membership subscriptions (৳250), and all donation receipts across devices.
                   </p>
                 </div>
 
-                {/* 1. GOOGLE SHEETS CLOUD DATABASE INTEGRATION */}
+                {/* 1. CLOUD FIRESTORE LIVE DATABASE CONSOLE */}
+                <div className="bg-white p-5 sm:p-6 rounded-3xl border border-stone-200 shadow-xs space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
+                        <Database className="w-5 h-5 text-emerald-700" />
+                      </div>
+                      <div>
+                        <h4 className="font-serif font-bold text-base text-stone-900">
+                          Cloud Firestore Live Registry
+                        </h4>
+                        <p className="text-xs text-stone-500">
+                          Volunteer Corps, Membership Subscriptions & Donation Receive Ledger
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!isFirestoreAdmin ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await connectGoogleAccount();
+                            if (ok) showToast('Google Admin session verified!');
+                          }}
+                          className="px-3.5 py-2 bg-emerald-900 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-xs transition-colors"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-amber-300" />
+                          <span>Sign in as Trust Admin (talukdergoe@gmail.com)</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isSyncingFirestore}
+                          onClick={async () => {
+                            try {
+                              const syncedOps = await syncLocalDatabaseToFirestore();
+                              showToast(
+                                syncedOps > 0
+                                  ? `Synced ${syncedOps} cloud database records successfully!`
+                                  : 'All local records are already synced with Cloud Firestore.'
+                              );
+                            } catch (err: unknown) {
+                              showToast(err instanceof Error ? err.message : 'Failed to sync records.');
+                            }
+                          }}
+                          className="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors disabled:opacity-50"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 text-amber-300 ${isSyncingFirestore ? 'animate-spin' : ''}`} />
+                          <span>{isSyncingFirestore ? 'Syncing...' : 'Sync Local Records to Cloud'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isFirestoreAdmin && (
+                    <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-950 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                      <div>
+                        <strong>Admin Authentication Required for Cloud Read/Manage:</strong> Sign in with the authorized Trust Admin Google account (<span className="font-mono">talukdergoe@gmail.com</span>) to load and manage cross-device records from Cloud Firestore. Public website submissions still write securely to Cloud Firestore automatically.
+                      </div>
+                    </div>
+                  )}
+
+                  {firestoreError && (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span className="break-words">{firestoreError}</span>
+                    </div>
+                  )}
+
+                  {/* Summary KPI Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                      <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">
+                        Donations Received
+                      </span>
+                      <div className="flex items-baseline justify-between mt-1">
+                        <strong className="text-lg font-serif font-bold text-emerald-950 tabular-nums">
+                          ৳{donations.reduce((sum, d) => sum + (Number(d.amountBDT) || 0), 0).toLocaleString()}
+                        </strong>
+                        <span className="text-xs font-mono text-emerald-800">{donations.length} entries</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+                      <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider block">
+                        Membership Subscriptions
+                      </span>
+                      <div className="flex items-baseline justify-between mt-1">
+                        <strong className="text-lg font-serif font-bold text-amber-950 tabular-nums">
+                          ৳{memberships.reduce((sum, m) => sum + (Number(m.membershipFeeBDT) || 250), 0).toLocaleString()}
+                        </strong>
+                        <span className="text-xs font-mono text-amber-900">{memberships.length} members</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
+                      <span className="text-[11px] font-bold text-stone-600 uppercase tracking-wider block">
+                        Volunteer Registrations
+                      </span>
+                      <div className="flex items-baseline justify-between mt-1">
+                        <strong className="text-lg font-serif font-bold text-stone-900 tabular-nums">
+                          {volunteers.length} Registered
+                        </strong>
+                        <span className="text-xs font-mono text-stone-600">Bangladesh Corps</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Collection Switcher & Search */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5 bg-stone-100 p-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setDbCollectionTab('donations')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                          dbCollectionTab === 'donations'
+                            ? 'bg-white text-emerald-900 shadow-2xs'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        <DollarSign className="w-3.5 h-3.5" />
+                        <span>Donations ({donations.length})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDbCollectionTab('memberships')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                          dbCollectionTab === 'memberships'
+                            ? 'bg-white text-emerald-900 shadow-2xs'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Memberships ({memberships.length})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDbCollectionTab('volunteers')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                          dbCollectionTab === 'volunteers'
+                            ? 'bg-white text-emerald-900 shadow-2xs'
+                            : 'text-stone-600 hover:text-stone-900'
+                        }`}
+                      >
+                        <Users className="w-3.5 h-3.5" />
+                        <span>Volunteers ({volunteers.length})</span>
+                      </button>
+                    </div>
+
+                    <div className="relative flex-1 max-w-xs">
+                      <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={dbSearchQuery}
+                        onChange={(e) => setDbSearchQuery(e.target.value)}
+                        placeholder="Search by name, ID, receipt, email..."
+                        className="w-full pl-8 pr-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-700"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Interactive Database Records Table */}
+                  <div className="border border-stone-200 rounded-2xl overflow-x-auto">
+                    {dbCollectionTab === 'donations' && (
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase text-[10px] tracking-wider">
+                          <tr>
+                            <th className="px-3.5 py-2.5">Receipt / Date</th>
+                            <th className="px-3.5 py-2.5">Donor Contact</th>
+                            <th className="px-3.5 py-2.5">Cause / Method</th>
+                            <th className="px-3.5 py-2.5 text-right">Amount</th>
+                            <th className="px-3.5 py-2.5">Status</th>
+                            <th className="px-3.5 py-2.5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-stone-100">
+                          {donations
+                            .filter((d) => {
+                              const q = dbSearchQuery.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                d.donorName.toLowerCase().includes(q) ||
+                                d.receiptNo.toLowerCase().includes(q) ||
+                                (d.donorEmail || '').toLowerCase().includes(q) ||
+                                (d.donorPhone || '').toLowerCase().includes(q) ||
+                                d.campaignTitle.toLowerCase().includes(q)
+                              );
+                            })
+                            .slice(0, 50)
+                            .map((d) => {
+                              const nextStatus = d.status === 'Pending' ? 'Verified' : 'Pending';
+                              return (
+                                <tr key={d.id} className="hover:bg-stone-50/80">
+                                  <td className="px-3.5 py-2.5">
+                                    <span className="font-mono font-bold text-emerald-950 block">{d.receiptNo}</span>
+                                    <span className="text-[11px] text-stone-500">{d.date}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <strong className="text-stone-900 block">
+                                      {d.donorName}{d.isAnonymous ? ' (Anon)' : ''}
+                                    </strong>
+                                    <span className="text-[11px] text-stone-500 block">
+                                      {[d.donorEmail, d.donorPhone].filter(Boolean).join(' · ') || 'No contact provided'}
+                                    </span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 max-w-[200px]">
+                                    <span className="text-stone-800 block truncate">{d.campaignTitle}</span>
+                                    <span className="text-[11px] text-stone-500">{d.paymentMethod}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-right font-serif font-bold text-emerald-950 tabular-nums">
+                                    ৳{Number(d.amountBDT || 0).toLocaleString()}
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        try {
+                                          await updateDonationRecordStatus(d.id, nextStatus);
+                                          showToast(`Updated donation ${d.receiptNo} to ${nextStatus}`);
+                                        } catch (err: unknown) {
+                                          showToast(err instanceof Error ? err.message : 'Status update failed');
+                                        }
+                                      }}
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                        d.status === 'Pending'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                          : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                      }`}
+                                      title="Click to toggle verification status"
+                                    >
+                                      {d.status || 'Verified'}
+                                    </button>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-right">
+                                    {confirmDbDeleteKey === `don:${d.id}` ? (
+                                      <div className="inline-flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            try {
+                                              await deleteDonationRecord(d.id);
+                                              setConfirmDbDeleteKey(null);
+                                              showToast(`Deleted donation ${d.receiptNo}`);
+                                            } catch (err: unknown) {
+                                              showToast(err instanceof Error ? err.message : 'Delete failed');
+                                            }
+                                          }}
+                                          className="px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[10px] font-bold"
+                                        >
+                                          Confirm
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDbDeleteKey(null)}
+                                          className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded text-[10px]"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDbDeleteKey(`don:${d.id}`)}
+                                        className="text-stone-400 hover:text-rose-600 p-1"
+                                        title="Delete donation record"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          {donations.length === 0 && (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-8 text-center text-stone-500">
+                                No donation records recorded yet.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    )}
+
+                    {dbCollectionTab === 'memberships' && (
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase text-[10px] tracking-wider">
+                          <tr>
+                            <th className="px-3.5 py-2.5">Member ID & Serial</th>
+                            <th className="px-3.5 py-2.5">Member Profile</th>
+                            <th className="px-3.5 py-2.5">District & Blood</th>
+                            <th className="px-3.5 py-2.5 text-right">Fee</th>
+                            <th className="px-3.5 py-2.5">Status</th>
+                            <th className="px-3.5 py-2.5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-stone-100">
+                          {memberships
+                            .filter((m) => {
+                              const q = dbSearchQuery.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                m.fullName.toLowerCase().includes(q) ||
+                                m.memberId.toLowerCase().includes(q) ||
+                                m.certificateSerial.toLowerCase().includes(q) ||
+                                m.email.toLowerCase().includes(q) ||
+                                m.district.toLowerCase().includes(q)
+                              );
+                            })
+                            .slice(0, 50)
+                            .map((m) => {
+                              const nextStatus: 'Active' | 'Pending' | 'Verified' =
+                                m.status === 'Pending' ? 'Verified' : m.status === 'Verified' ? 'Active' : 'Pending';
+                              return (
+                                <tr key={m.memberId} className="hover:bg-stone-50/80">
+                                  <td className="px-3.5 py-2.5">
+                                    <span className="font-mono font-bold text-emerald-950 block">{m.memberId}</span>
+                                    <span className="font-mono text-[10px] text-stone-500">{m.certificateSerial}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <strong className="text-stone-900 block">{m.fullName}</strong>
+                                    <span className="text-[11px] text-stone-500 block">{m.email} · {m.phone}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <span className="text-stone-800 block">{m.district}</span>
+                                    <span className="text-[11px] text-stone-500">{m.occupation} · {m.bloodGroup}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-right font-serif font-bold text-emerald-950 tabular-nums">
+                                    ৳{m.membershipFeeBDT}
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        try {
+                                          await updateMembershipRecordStatus(m.memberId, nextStatus);
+                                          showToast(`Updated member ${m.memberId} to ${nextStatus}`);
+                                        } catch (err: unknown) {
+                                          showToast(err instanceof Error ? err.message : 'Status update failed');
+                                        }
+                                      }}
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                        m.status === 'Pending'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                          : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                      }`}
+                                      title="Click to cycle status"
+                                    >
+                                      {m.status}
+                                    </button>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-right">
+                                    {confirmDbDeleteKey === `mem:${m.memberId}` ? (
+                                      <div className="inline-flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            try {
+                                              await deleteMembershipRecord(m.memberId);
+                                              setConfirmDbDeleteKey(null);
+                                              showToast(`Deleted member ${m.memberId}`);
+                                            } catch (err: unknown) {
+                                              showToast(err instanceof Error ? err.message : 'Delete failed');
+                                            }
+                                          }}
+                                          className="px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[10px] font-bold"
+                                        >
+                                          Confirm
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDbDeleteKey(null)}
+                                          className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded text-[10px]"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDbDeleteKey(`mem:${m.memberId}`)}
+                                        className="text-stone-400 hover:text-rose-600 p-1"
+                                        title="Delete membership record"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          {memberships.length === 0 && (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-8 text-center text-stone-500">
+                                No membership subscriptions recorded yet.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    )}
+
+                    {dbCollectionTab === 'volunteers' && (
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-stone-50 border-b border-stone-200 text-stone-600 uppercase text-[10px] tracking-wider">
+                          <tr>
+                            <th className="px-3.5 py-2.5">Volunteer ID</th>
+                            <th className="px-3.5 py-2.5">Applicant Contact</th>
+                            <th className="px-3.5 py-2.5">District & Expertise</th>
+                            <th className="px-3.5 py-2.5">Availability</th>
+                            <th className="px-3.5 py-2.5">Status</th>
+                            <th className="px-3.5 py-2.5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-stone-100">
+                          {volunteers
+                            .filter((v) => {
+                              const q = dbSearchQuery.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                v.fullName.toLowerCase().includes(q) ||
+                                v.volunteerId.toLowerCase().includes(q) ||
+                                v.email.toLowerCase().includes(q) ||
+                                v.district.toLowerCase().includes(q) ||
+                                v.primaryExpertise.toLowerCase().includes(q)
+                              );
+                            })
+                            .slice(0, 50)
+                            .map((v) => {
+                              const currentStatus = v.status || 'Verified';
+                              const nextStatus: 'Active' | 'Pending' | 'Verified' =
+                                currentStatus === 'Pending' ? 'Verified' : currentStatus === 'Verified' ? 'Active' : 'Pending';
+                              return (
+                                <tr key={v.volunteerId} className="hover:bg-stone-50/80">
+                                  <td className="px-3.5 py-2.5">
+                                    <span className="font-mono font-bold text-emerald-950 block">{v.volunteerId}</span>
+                                    <span className="text-[11px] text-stone-500">{v.joinedDate}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <strong className="text-stone-900 block">{v.fullName}</strong>
+                                    <span className="text-[11px] text-stone-500 block">{v.email} · {v.phone}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 max-w-[200px]">
+                                    <span className="text-stone-800 block truncate">{v.district}</span>
+                                    <span className="text-[11px] text-stone-500 block truncate">{v.primaryExpertise}</span>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-[11px] text-stone-700">
+                                    {v.availability}
+                                  </td>
+                                  <td className="px-3.5 py-2.5">
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        try {
+                                          await updateVolunteerRecordStatus(v.volunteerId, nextStatus);
+                                          showToast(`Updated volunteer ${v.volunteerId} to ${nextStatus}`);
+                                        } catch (err: unknown) {
+                                          showToast(err instanceof Error ? err.message : 'Status update failed');
+                                        }
+                                      }}
+                                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                        currentStatus === 'Pending'
+                                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                          : 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                      }`}
+                                      title="Click to cycle status"
+                                    >
+                                      {currentStatus}
+                                    </button>
+                                  </td>
+                                  <td className="px-3.5 py-2.5 text-right">
+                                    {confirmDbDeleteKey === `vol:${v.volunteerId}` ? (
+                                      <div className="inline-flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            try {
+                                              await deleteVolunteerRecord(v.volunteerId);
+                                              setConfirmDbDeleteKey(null);
+                                              showToast(`Deleted volunteer ${v.volunteerId}`);
+                                            } catch (err: unknown) {
+                                              showToast(err instanceof Error ? err.message : 'Delete failed');
+                                            }
+                                          }}
+                                          className="px-2 py-0.5 bg-rose-600 hover:bg-rose-700 text-white rounded text-[10px] font-bold"
+                                        >
+                                          Confirm
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDbDeleteKey(null)}
+                                          className="px-2 py-0.5 bg-stone-100 text-stone-700 rounded text-[10px]"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDbDeleteKey(`vol:${v.volunteerId}`)}
+                                        className="text-stone-400 hover:text-rose-600 p-1"
+                                        title="Delete volunteer record"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          {volunteers.length === 0 && (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-8 text-center text-stone-500">
+                                No volunteer registrations recorded yet.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+                </div>
+
+                {/* 2. GOOGLE SHEETS CLOUD DATABASE INTEGRATION */}
                 <div className="bg-white p-5 sm:p-6 rounded-3xl border border-stone-200 shadow-xs space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
                     <div className="flex items-center gap-3">
@@ -1931,6 +2471,27 @@ export const AdminModal: React.FC = () => {
                     </div>
                   ) : (
                     <div className="space-y-4">
+                      {!googleAccessToken && (
+                        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-start gap-2">
+                            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                            <span>
+                              Your Google session is signed in, but Sheets write permission needs a fresh authorization for this tab session.
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const ok = await connectGoogleAccount();
+                              if (ok) showToast('Google Sheets access authorized!');
+                            }}
+                            className="px-3.5 py-2 bg-amber-400 hover:bg-amber-300 text-stone-950 rounded-xl text-xs font-bold whitespace-nowrap shadow-2xs transition-colors"
+                          >
+                            Re-authorize Sheets Access
+                          </button>
+                        </div>
+                      )}
+
                       {/* Active Spreadsheet Details */}
                       {googleSheetConfig.spreadsheetId ? (
                         <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-3">
@@ -1956,7 +2517,7 @@ export const AdminModal: React.FC = () => {
                           </div>
 
                           <div className="text-[11px] text-emerald-900 flex flex-wrap items-center gap-4 pt-1 border-t border-emerald-200/60">
-                            <span><strong>Status:</strong> Active & Connected</span>
+                            <span><strong>Status:</strong> {googleAccessToken ? 'Active & Authorized' : 'Signed In (Grant Sheets Token on Sync)'}</span>
                             <span><strong>Owner Account:</strong> {googleUser.email}</span>
                             {googleSheetConfig.lastSyncedAt && (
                               <span><strong>Last Full Sync:</strong> {googleSheetConfig.lastSyncedAt}</span>

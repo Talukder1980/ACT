@@ -53,7 +53,7 @@ export const WelcomeNoticeModal: React.FC = () => {
                 {content.general.trustName}
               </h2>
               <p className="text-xs text-emerald-200 mt-0.5">
-                Reg. No. {content.general.trustDeedReg || 'ACT-07'} · Est. {content.general.establishedYear}
+                Reg. No. {content.general.trustDeedReg || 'ACT-08'} · Est. {content.general.establishedYear}
               </p>
             </div>
           </div>

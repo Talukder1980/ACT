@@ -1,16 +1,16 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { 
-  getAuth, 
-  signInWithPopup, 
-  GoogleAuthProvider, 
-  onAuthStateChanged, 
+import {
+  getAuth,
+  signInWithPopup,
+  GoogleAuthProvider,
+  onAuthStateChanged,
   signOut,
-  User 
+  User,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase App singleton
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 // Provider with required Google Sheets & Drive scopes
@@ -20,7 +20,7 @@ provider.addScope('https://www.googleapis.com/auth/drive.file');
 
 // Prompt account selection so user can choose their dedicated/new support Gmail account
 provider.setCustomParameters({
-  prompt: 'select_account'
+  prompt: 'select_account',
 });
 
 // In-memory token cache (never stored in localStorage or sessionStorage)
@@ -28,16 +28,19 @@ let cachedAccessToken: string | null = null;
 let isSigningIn = false;
 
 export const initAuth = (
-  onAuthSuccess?: (user: User, token: string) => void,
-  onAuthFailure?: () => void
+  onAuthSuccess?: (user: User, token: string | null) => void,
+  onAuthFailure?: () => void,
+  onAuthResolved?: (user: User | null) => void
 ) => {
   return onAuthStateChanged(auth, async (user: User | null) => {
+    if (onAuthResolved) {
+      onAuthResolved(user);
+    }
     if (user) {
       if (cachedAccessToken) {
         if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
       } else if (!isSigningIn) {
-        cachedAccessToken = null;
-        if (onAuthFailure) onAuthFailure();
+        if (onAuthSuccess) onAuthSuccess(user, null);
       }
     } else {
       cachedAccessToken = null;
@@ -46,18 +49,15 @@ export const initAuth = (
   });
 };
 
-export const googleSignIn = async (): Promise<{ user: User; accessToken: string } | null> => {
+export const googleSignIn = async (): Promise<{ user: User; accessToken: string | null } | null> => {
   try {
     isSigningIn = true;
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
-    if (!credential?.accessToken) {
-      throw new Error('Failed to obtain Google OAuth access token for Sheets');
-    }
 
-    cachedAccessToken = credential.accessToken;
+    cachedAccessToken = credential?.accessToken || null;
     return { user: result.user, accessToken: cachedAccessToken };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Google Sign-In Error:', error);
     throw error;
   } finally {

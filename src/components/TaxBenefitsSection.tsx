@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { TrustLogo } from './TrustLogo';
+import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
 
 interface TaxBenefitsSectionProps {
   onOpenDonate?: (amount?: number) => void;
@@ -61,7 +62,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
   const faqs = content.taxBenefits?.faqs || [
     {
       q: 'Are donations to Afzal Charitable Trust legally tax-deductible in Bangladesh?',
-      a: `Yes. Afzal Charitable Trust is an officially registered non-profit philanthropic institution (Reg. Deed ${content.general.trustDeedReg || content.general.regNumber || 'ACT-07'}). Donations qualify for tax rebate under the provisions of the Income Tax Act, 2023 (Sixth Schedule, Part 3, and statutory NBR notifications), allowing individual taxpayers up to a 15% rebate on eligible donations against payable income tax.`
+      a: `Yes. Afzal Charitable Trust is an officially registered non-profit philanthropic institution (Reg. Deed ${content.general.trustDeedReg || content.general.regNumber || 'ACT-08'}). Donations qualify for tax rebate under the provisions of the Income Tax Act, 2023 (Sixth Schedule, Part 3, and statutory NBR notifications), allowing individual taxpayers up to a 15% rebate on eligible donations against payable income tax.`
     },
     {
       q: 'How do I obtain my official NBR-compliant tax deduction receipt?',
@@ -178,7 +179,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
             </div>
             <div className="mt-5 pt-4 border-t border-stone-100 flex items-center gap-1.5 text-xs text-blue-950 font-semibold">
               <CheckCircle2 className="w-4 h-4 text-blue-700 shrink-0" />
-              <span>Government Trust Reg. No. {content.general.trustDeedReg || content.general.regNumber || 'ACT-07'}</span>
+              <span>Government Trust Reg. No. {content.general.trustDeedReg || content.general.regNumber || 'ACT-08'}</span>
             </div>
           </div>
 
@@ -357,7 +358,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                 Download QR-Encoded Tax Certificate
               </h4>
               <p className="text-xs text-stone-600 leading-relaxed">
-                Save the digital certificate (PDF) delivered to your screen and email. The certificate includes Trust Deed Registration No. {content.general.trustDeedReg || content.general.regNumber || 'ACT-07'} and a tamper-proof QR validation link.
+                Save the digital certificate (PDF) delivered to your screen and email. The certificate includes Trust Deed Registration No. {content.general.trustDeedReg || content.general.regNumber || 'ACT-08'} and a tamper-proof QR validation link.
               </p>
             </div>
 
@@ -465,7 +466,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                     {content.general.trustName}
                   </h3>
                   <p className="text-[11px] text-stone-500 font-mono mt-0.5">
-                    Govt. Trust Deed Registration No. {content.general.regNumber || content.general.trustDeedReg || 'ACT-07'} · {content.taxBenefits?.statutoryReference || content.taxBenefits?.legalRef || 'NBR SRO No. 192'}
+                    Govt. Trust Deed Registration No. {content.general.regNumber || content.general.trustDeedReg || 'ACT-08'} · {content.taxBenefits?.statutoryReference || content.taxBenefits?.legalRef || 'NBR SRO No. 192'}
                   </p>
                 </div>
 
@@ -502,8 +503,22 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2 text-[10px] text-stone-400 font-mono">
-                  Issued under seal of the Board of Trustees · Authorized for NBR Submission
+                <div className="pt-4 mt-2 border-t border-stone-300/80 flex flex-col sm:flex-row items-center justify-between gap-4 max-w-md mx-auto">
+                  <div className="text-center sm:text-left">
+                    <div className="text-[10px] text-stone-600 font-semibold">
+                      Authorized Tax Exemption Instrument
+                    </div>
+                    <div className="text-[9px] text-stone-400 font-mono mt-0.5">
+                      Issued under Official Seal & President Sign · Authorized for NBR Submission
+                    </div>
+                  </div>
+                  <div className="flex items-end justify-center shrink-0">
+                    <OfficialAuthorizationBlock
+                      size="sm"
+                      signerName="Sanower Hossain Talukder"
+                      signerTitle="President, Board of Trustees"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -1,0 +1,295 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Security Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'talukdergoe@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap & Strict Schema Enforcement)
+    function isValidVolunteer(data, volunteerId) {
+      return data.keys().hasAll([
+          'volunteerId', 'fullName', 'email', 'phone', 'district',
+          'primaryExpertise', 'selectedFocusAreas', 'availability',
+          'joinedDate', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'volunteerId', 'fullName', 'email', 'phone', 'district',
+          'primaryExpertise', 'secondarySkills', 'selectedFocusAreas',
+          'availability', 'motivationNote', 'joinedDate', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.volunteerId is string && data.volunteerId == volunteerId
+        && data.volunteerId.size() >= 4 && data.volunteerId.size() <= 64
+        && data.volunteerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.primaryExpertise is string && data.primaryExpertise.size() >= 2 && data.primaryExpertise.size() <= 120
+        && (!('secondarySkills' in data) || (data.secondarySkills is string && data.secondarySkills.size() <= 200))
+        && data.selectedFocusAreas is list
+        && data.selectedFocusAreas.size() >= 1
+        && data.selectedFocusAreas.size() <= 19
+        && data.selectedFocusAreas[0] is string
+        && data.selectedFocusAreas[0].size() <= 100
+        && data.availability is string && data.availability.size() >= 3 && data.availability.size() <= 64
+        && data.availability in ['Weekends Only', 'Emergency / Rapid Deployment', 'Flexible Weekdays', 'Remote / Digital Only']
+        && (!('motivationNote' in data) || (data.motivationNote is string && data.motivationNote.size() <= 600))
+        && data.joinedDate is string && data.joinedDate.size() >= 3 && data.joinedDate.size() <= 64
+        && data.status is string && data.status.size() >= 3 && data.status.size() <= 24
+        && data.status in ['Active', 'Pending', 'Verified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMembership(data, memberId) {
+      return data.keys().hasAll([
+          'memberId', 'certificateSerial', 'fullName', 'email', 'phone',
+          'district', 'occupation', 'bloodGroup', 'registrationDate',
+          'validUntil', 'membershipFeeBDT', 'paymentMethod', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'memberId', 'certificateSerial', 'fullName', 'email', 'phone',
+          'district', 'occupation', 'bloodGroup', 'registrationDate',
+          'validUntil', 'membershipFeeBDT', 'paymentMethod', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.memberId is string && data.memberId == memberId
+        && data.memberId.size() >= 4 && data.memberId.size() <= 64
+        && data.memberId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.certificateSerial is string && data.certificateSerial.size() >= 4 && data.certificateSerial.size() <= 64
+        && data.certificateSerial.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.occupation is string && data.occupation.size() >= 1 && data.occupation.size() <= 120
+        && data.bloodGroup is string && data.bloodGroup.size() >= 2 && data.bloodGroup.size() <= 8
+        && data.bloodGroup in ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-']
+        && data.registrationDate is string && data.registrationDate.size() >= 3 && data.registrationDate.size() <= 64
+        && data.validUntil is string && data.validUntil.size() >= 3 && data.validUntil.size() <= 64
+        && data.membershipFeeBDT is number && data.membershipFeeBDT >= 250 && data.membershipFeeBDT <= 1000000
+        && data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 64
+        && data.status is string && data.status.size() >= 3 && data.status.size() <= 24
+        && data.status in ['Active', 'Pending', 'Verified']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicMember(data, memberId) {
+      return data.keys().hasAll([
+          'memberId', 'certificateSerial', 'fullName', 'district',
+          'registrationDate', 'validUntil', 'membershipFeeBDT', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'memberId', 'certificateSerial', 'fullName', 'district',
+          'registrationDate', 'validUntil', 'membershipFeeBDT', 'status', 'createdAt'
+        ])
+        && data.memberId is string && data.memberId == memberId
+        && data.memberId.size() >= 4 && data.memberId.size() <= 64
+        && data.memberId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.certificateSerial is string && data.certificateSerial.size() >= 4 && data.certificateSerial.size() <= 64
+        && data.certificateSerial.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.registrationDate is string && data.registrationDate.size() >= 3 && data.registrationDate.size() <= 64
+        && data.validUntil is string && data.validUntil.size() >= 3 && data.validUntil.size() <= 64
+        && data.membershipFeeBDT is number && data.membershipFeeBDT >= 250 && data.membershipFeeBDT <= 1000000
+        && data.status is string && data.status.size() >= 3 && data.status.size() <= 24
+        && data.status in ['Active', 'Pending', 'Verified']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDonation(data, donationId) {
+      return data.keys().hasAll([
+          'donationId', 'receiptNo', 'date', 'donorName', 'amountBDT',
+          'currency', 'campaignTitle', 'paymentMethod', 'status',
+          'isAnonymous', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'donationId', 'receiptNo', 'date', 'donorName', 'donorEmail',
+          'donorPhone', 'amountBDT', 'currency', 'campaignTitle',
+          'campaignId', 'paymentMethod', 'status', 'isAnonymous',
+          'createdAt', 'updatedAt'
+        ])
+        && data.donationId is string && data.donationId == donationId
+        && data.donationId.size() >= 4 && data.donationId.size() <= 64
+        && data.donationId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.receiptNo is string && data.receiptNo.size() >= 4 && data.receiptNo.size() <= 64
+        && data.receiptNo.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.date is string && data.date.size() >= 3 && data.date.size() <= 64
+        && data.donorName is string && data.donorName.size() >= 1 && data.donorName.size() <= 120
+        && (!('donorEmail' in data) || (data.donorEmail is string && data.donorEmail.size() <= 160))
+        && (!('donorPhone' in data) || (data.donorPhone is string && data.donorPhone.size() <= 40))
+        && data.amountBDT is number && data.amountBDT > 0 && data.amountBDT <= 100000000
+        && data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 16
+        && data.currency in ['BDT', 'USD']
+        && data.campaignTitle is string && data.campaignTitle.size() >= 2 && data.campaignTitle.size() <= 200
+        && (!('campaignId' in data) || (data.campaignId is string && data.campaignId.size() <= 64 && data.campaignId.matches('^[a-zA-Z0-9_\\-]+$')))
+        && data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 64
+        && data.status is string && data.status.size() >= 3 && data.status.size() <= 24
+        && data.status in ['Pending', 'Verified']
+        && data.isAnonymous is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicDonor(data, donationId) {
+      return data.keys().hasAll([
+          'donationId', 'receiptNo', 'displayName', 'amountBDT',
+          'campaignTitle', 'date', 'isAnonymous', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'donationId', 'receiptNo', 'displayName', 'amountBDT',
+          'campaignTitle', 'date', 'isAnonymous', 'createdAt'
+        ])
+        && data.donationId is string && data.donationId == donationId
+        && data.donationId.size() >= 4 && data.donationId.size() <= 64
+        && data.donationId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.receiptNo is string && data.receiptNo.size() >= 4 && data.receiptNo.size() <= 64
+        && data.receiptNo.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.amountBDT is number && data.amountBDT > 0 && data.amountBDT <= 100000000
+        && data.campaignTitle is string && data.campaignTitle.size() >= 2 && data.campaignTitle.size() <= 200
+        && data.date is string && data.date.size() >= 3 && data.date.size() <= 64
+        && data.isAnonymous is bool
+        && (!data.isAnonymous || data.displayName == 'Anonymous Humanitarian')
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+
+    // Volunteer Registrations (Private PII - Admin Read/Manage, Strict Validated Intake)
+    match /volunteers/{volunteerId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(volunteerId)
+        && isValidVolunteer(incoming(), volunteerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || incoming().status == 'Verified' || incoming().status == 'Pending');
+      allow update: if isAdmin()
+        && isValidId(volunteerId)
+        && isValidVolunteer(incoming(), volunteerId)
+        && incoming().volunteerId == existing().volunteerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'Archived'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'district', 'availability', 'primaryExpertise', 'secondarySkills', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(volunteerId);
+    }
+
+    // Membership Subscriptions (Private PII - Admin Read/Manage, Atomic Split Intake)
+    match /memberships/{memberId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(memberId)
+        && isValidMembership(incoming(), memberId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/public_members/$(memberId));
+      allow update: if isAdmin()
+        && isValidId(memberId)
+        && isValidMembership(incoming(), memberId)
+        && incoming().memberId == existing().memberId
+        && incoming().certificateSerial == existing().certificateSerial
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'validUntil', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // Public Member Verification Summaries (PII-Free, Single-Doc Get by ID)
+    match /public_members/{memberId} {
+      allow get: if isValidId(memberId) && (resource == null || resource.data.status in ['Active', 'Pending', 'Verified']);
+      allow list: if isAdmin();
+      allow create: if isValidId(memberId)
+        && isValidPublicMember(incoming(), memberId)
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/memberships/$(memberId));
+      allow update: if isAdmin()
+        && isValidId(memberId)
+        && isValidPublicMember(incoming(), memberId)
+        && incoming().memberId == existing().memberId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'validUntil']);
+      allow delete: if isAdmin() && isValidId(memberId);
+    }
+
+    // Donation Receive Information (Private PII - Admin Read/Manage, Atomic Split Intake)
+    match /donations/{donationId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(donationId)
+        && isValidDonation(incoming(), donationId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/public_donors/$(donationId));
+      allow update: if isAdmin()
+        && isValidId(donationId)
+        && isValidDonation(incoming(), donationId)
+        && incoming().donationId == existing().donationId
+        && incoming().receiptNo == existing().receiptNo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(donationId);
+    }
+
+    // Public Donor Feed (PII-Free Transparency Ticker)
+    match /public_donors/{donationId} {
+      allow get: if isValidId(donationId) && (resource == null || resource.data.amountBDT > 0);
+      allow list: if isAdmin() || (request.query.limit != null && request.query.limit <= 20);
+      allow create: if isValidId(donationId)
+        && isValidPublicDonor(incoming(), donationId)
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/donations/$(donationId));
+      allow update: if isAdmin()
+        && isValidId(donationId)
+        && isValidPublicDonor(incoming(), donationId)
+        && incoming().donationId == existing().donationId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'campaignTitle']);
+      allow delete: if isAdmin() && isValidId(donationId);
+    }
+
+    // Admin Users Registry
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Startup Connection Health Probe
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+  }
+}

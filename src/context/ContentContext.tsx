@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
 import { User } from 'firebase/auth';
 import { 
   SiteContent, 
@@ -15,6 +15,7 @@ import {
   DonationRecord,
   MemberRecord,
   VolunteerRegistration,
+  DonorContribution,
   PurchasedGiftCard,
   SubscriberRecord
 } from '../types';
@@ -56,6 +57,24 @@ import {
   downloadCsvFile,
   parseCsv
 } from '../services/csvExport';
+import {
+  testConnection,
+  isAuthorizedAdminUser,
+  saveVolunteerToFirestore,
+  saveMembershipToFirestore,
+  saveDonationToFirestore,
+  subscribePublicDonors,
+  subscribeAdminVolunteers,
+  subscribeAdminMemberships,
+  subscribeAdminDonations,
+  updateVolunteerStatusInFirestore,
+  updateMembershipStatusInFirestore,
+  updateDonationStatusInFirestore,
+  deleteVolunteerInFirestore,
+  deleteMembershipInFirestore,
+  deleteDonationInFirestore,
+  syncLocalRecordsToFirestore
+} from '../services/firestoreDb';
 import { IMAGES, resolveAssetUrl } from '../assets/images';
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
@@ -70,8 +89,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     logoSrc: TRUST_LOGO_SRC,
     membershipFeeBDT: MEMBERSHIP_FEE_BDT,
     taxExemptSRO: "SRO No. 192-Law/Income Tax/2023",
-    trustDeedReg: "ACT-07",
-    regNumber: "ACT-07",
+    trustDeedReg: "ACT-08",
+    regNumber: "ACT-08",
     hotlinePhone: "09617401208",
     phone: "09617401208",
     contactEmail: "info@afzalcharitabletrust.org.bd",
@@ -202,11 +221,26 @@ interface ContentContextType {
   volunteers: VolunteerRegistration[];
   giftCards: PurchasedGiftCard[];
   subscribers: SubscriberRecord[];
+  publicDonors: DonorContribution[];
   addDonationRecord: (donation: Omit<DonationRecord, 'id'>) => void;
   addMemberRecord: (member: MemberRecord) => void;
   addVolunteerRecord: (volunteer: VolunteerRegistration) => void;
   addGiftCardRecord: (card: PurchasedGiftCard) => void;
   addSubscriberRecord: (email: string, source?: string) => void;
+
+  // Cloud Firestore Database Engine
+  authReady: boolean;
+  firestoreConnected: boolean;
+  isFirestoreAdmin: boolean;
+  isSyncingFirestore: boolean;
+  firestoreError: string | null;
+  updateVolunteerRecordStatus: (volunteerId: string, status: 'Active' | 'Pending' | 'Verified') => Promise<void>;
+  updateMembershipRecordStatus: (memberId: string, status: MemberRecord['status']) => Promise<void>;
+  updateDonationRecordStatus: (donationId: string, status: 'Pending' | 'Verified') => Promise<void>;
+  deleteVolunteerRecord: (volunteerId: string) => Promise<void>;
+  deleteMembershipRecord: (memberId: string) => Promise<void>;
+  deleteDonationRecord: (donationId: string) => Promise<void>;
+  syncLocalDatabaseToFirestore: () => Promise<number>;
 
   // CSV Engine
   downloadTableCsv: (tableName: CsvTableType) => void;
@@ -269,7 +303,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           savedGeneral.regNumber = DEFAULT_SITE_CONTENT.general.regNumber;
           localStorage.setItem(hqMigrationKey, '1');
         }
-        const regMigrationKey = 'act_reg_act07_v1_migrated';
+        const regMigrationKey = 'act_reg_act08_v1_migrated';
         if (!localStorage.getItem(regMigrationKey)) {
           savedGeneral.trustDeedReg = DEFAULT_SITE_CONTENT.general.trustDeedReg;
           savedGeneral.regNumber = DEFAULT_SITE_CONTENT.general.regNumber;
@@ -324,6 +358,18 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   const [isSyncingGoogleSheet, setIsSyncingGoogleSheet] = useState(false);
   const [syncStatusMessage, setSyncStatusMessage] = useState<string | null>(null);
 
+  // Cloud Firestore Live Database State
+  const [authReady, setAuthReady] = useState(false);
+  const [firestoreConnected, setFirestoreConnected] = useState(true);
+  const [publicDonors, setPublicDonors] = useState<DonorContribution[]>([]);
+  const [firestoreVolunteers, setFirestoreVolunteers] = useState<VolunteerRegistration[]>([]);
+  const [firestoreMemberships, setFirestoreMemberships] = useState<MemberRecord[]>([]);
+  const [firestoreDonations, setFirestoreDonations] = useState<DonationRecord[]>([]);
+  const [isSyncingFirestore, setIsSyncingFirestore] = useState(false);
+  const [firestoreError, setFirestoreError] = useState<string | null>(null);
+
+  const isFirestoreAdmin = isAuthorizedAdminUser(googleUser);
+
   // Admin login state
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(() => {
     try {
@@ -361,12 +407,80 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       () => {
         setGoogleUser(null);
         setGoogleAccessToken(null);
+      },
+      () => {
+        setAuthReady(true);
       }
     );
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
     };
   }, []);
+
+  // Test Firestore connectivity & subscribe to PII-free public donors feed
+  useEffect(() => {
+    let isMounted = true;
+    testConnection().then((ok) => {
+      if (isMounted) setFirestoreConnected(ok);
+    });
+    const unsubPublicDonors = subscribePublicDonors(
+      (items) => {
+        if (isMounted) setPublicDonors(items);
+      },
+      () => {
+        // Logged internally via handleFirestoreError
+      }
+    );
+    return () => {
+      isMounted = false;
+      unsubPublicDonors();
+    };
+  }, []);
+
+  // Subscribe to Private Admin Firestore Collections only when authReady & verified Admin
+  useEffect(() => {
+    if (!authReady || !isFirestoreAdmin) {
+      setFirestoreVolunteers([]);
+      setFirestoreMemberships([]);
+      setFirestoreDonations([]);
+      return;
+    }
+
+    const unsubVol = subscribeAdminVolunteers(
+      (items) => setFirestoreVolunteers(items),
+      (err) => setFirestoreError(err instanceof Error ? err.message : 'Unable to load volunteers')
+    );
+    const unsubMem = subscribeAdminMemberships(
+      (items) => setFirestoreMemberships(items),
+      (err) => setFirestoreError(err instanceof Error ? err.message : 'Unable to load memberships')
+    );
+    const unsubDon = subscribeAdminDonations(
+      (items) => setFirestoreDonations(items),
+      (err) => setFirestoreError(err instanceof Error ? err.message : 'Unable to load donations')
+    );
+
+    return () => {
+      unsubVol();
+      unsubMem();
+      unsubDon();
+    };
+  }, [authReady, isFirestoreAdmin]);
+
+  // Merge Cloud Firestore live records with local state deduplicated by ID
+  const mergedVolunteers = useMemo(() => {
+    const seen = new Set(firestoreVolunteers.map((v) => v.volunteerId));
+    return [...firestoreVolunteers, ...dbState.volunteers.filter((v) => !seen.has(v.volunteerId))];
+  }, [firestoreVolunteers, dbState.volunteers]);
+
+  const mergedMemberships = useMemo(() => {
+    const seen = new Set(firestoreMemberships.map((m) => m.memberId));
+    return [...firestoreMemberships, ...dbState.memberships.filter((m) => !seen.has(m.memberId))];
+  }, [firestoreMemberships, dbState.memberships]);
+
+  const mergedDonations = useMemo(() => {
+    const seen = new Set(firestoreDonations.map((d) => d.id));
+    return [...firestoreDonations, ...dbState.donations.filter((d) => !seen.has(d.id))];
+  }, [firestoreDonations, dbState.donations]);
 
   // Discreet triggers: Keyboard shortcut (Ctrl+Shift+A) and URL parameter (?admin or #admin)
   useEffect(() => {
@@ -424,6 +538,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   const logoutAdmin = () => {
     setIsAdminLoggedIn(false);
     setIsAdminPanelOpen(false);
+    setFirestoreError(null);
     try {
       localStorage.removeItem(ADMIN_AUTH_KEY);
     } catch {
@@ -454,6 +569,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   // Google Account Connect / Switch
   const connectGoogleAccount = async (): Promise<boolean> => {
     try {
+      setFirestoreError(null);
       setSyncStatusMessage('Connecting to Google account...');
       const result = await googleSignIn();
       if (result) {
@@ -466,13 +582,18 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
             connectedEmail: result.user.email || null
           }
         }));
-        setSyncStatusMessage(`Connected as ${result.user.email || 'Google User'}`);
+        setSyncStatusMessage(
+          result.accessToken
+            ? `Connected as ${result.user.email || 'Google User'}`
+            : `Signed in as ${result.user.email || 'Google User'} (Re-authorize Sheets permissions to sync spreadsheets)`
+        );
         return true;
       }
       return false;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to connect Google account:', err);
-      setSyncStatusMessage(`Connection error: ${err.message || 'Access denied'}`);
+      const message = err instanceof Error ? err.message : 'Access denied';
+      setSyncStatusMessage(`Connection error: ${message}`);
       return false;
     }
   };
@@ -481,6 +602,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     await googleSignOut();
     setGoogleUser(null);
     setGoogleAccessToken(null);
+    setFirestoreError(null);
     setSyncStatusMessage('Disconnected from Google account');
   };
 
@@ -491,7 +613,15 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       token = await getAccessToken();
     }
     if (!token) {
-      throw new Error('Please connect your Google account first.');
+      const signInRes = await googleSignIn();
+      if (signInRes) {
+        setGoogleUser(signInRes.user);
+        setGoogleAccessToken(signInRes.accessToken);
+        token = signInRes.accessToken;
+      }
+    }
+    if (!token) {
+      throw new Error('Google Sheets access permission is required. Please authorize Google Sheets access when signing in.');
     }
 
     setIsSyncingGoogleSheet(true);
@@ -502,9 +632,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       
       setSyncStatusMessage('Writing all 9 database tabs (Donations, Members, Volunteers, Gift Cards, Content)...');
       await syncAllDataToGoogleSheets(token, created.spreadsheetId, {
-        donations: dbState.donations,
-        memberships: dbState.memberships,
-        volunteers: dbState.volunteers,
+        donations: mergedDonations,
+        memberships: mergedMemberships,
+        volunteers: mergedVolunteers,
         giftCards: dbState.giftCards,
         subscribers: dbState.subscribers,
         pillars: content.pillars,
@@ -526,8 +656,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
 
       setSyncStatusMessage(`Successfully created and synced: ${created.spreadsheetId}`);
       return created.spreadsheetId;
-    } catch (error: any) {
-      setSyncStatusMessage(`Sync error: ${error.message}`);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Sync failed';
+      setSyncStatusMessage(`Sync error: ${message}`);
       throw error;
     } finally {
       setIsSyncingGoogleSheet(false);
@@ -545,7 +676,15 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       token = await getAccessToken();
     }
     if (!token) {
-      throw new Error('Google access token expired. Please reconnect your Google account.');
+      const signInRes = await googleSignIn();
+      if (signInRes) {
+        setGoogleUser(signInRes.user);
+        setGoogleAccessToken(signInRes.accessToken);
+        token = signInRes.accessToken;
+      }
+    }
+    if (!token) {
+      throw new Error('Google Sheets authorization expired. Please click "Re-authorize Sheets Access" and grant permissions.');
     }
 
     setIsSyncingGoogleSheet(true);
@@ -553,9 +692,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
 
     try {
       const res = await syncAllDataToGoogleSheets(token, spreadsheetId, {
-        donations: dbState.donations,
-        memberships: dbState.memberships,
-        volunteers: dbState.volunteers,
+        donations: mergedDonations,
+        memberships: mergedMemberships,
+        volunteers: mergedVolunteers,
         giftCards: dbState.giftCards,
         subscribers: dbState.subscribers,
         pillars: content.pillars,
@@ -606,16 +745,20 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     }));
   };
 
-  // Operational Database Mutators (with auto-append to Google Sheet if configured)
+  // Operational Database Mutators (persists to Cloud Firestore, local storage & Google Sheet if configured)
   const addDonationRecord = (donation: Omit<DonationRecord, 'id'>) => {
     const record: DonationRecord = {
       ...donation,
-      id: `don-${Date.now()}`
+      id: `don-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`
     };
     setDbState(prev => ({
       ...prev,
       donations: [record, ...prev.donations]
     }));
+
+    saveDonationToFirestore(record).catch((err) => {
+      setFirestoreError(err instanceof Error ? err.message : 'Failed to save donation to Cloud Firestore');
+    });
 
     // Background auto-append to Google Sheet
     if (googleAccessToken && dbState.googleSheetConfig.spreadsheetId) {
@@ -640,6 +783,10 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       memberships: [member, ...prev.memberships]
     }));
 
+    saveMembershipToFirestore(member).catch((err) => {
+      setFirestoreError(err instanceof Error ? err.message : 'Failed to save membership to Cloud Firestore');
+    });
+
     if (googleAccessToken && dbState.googleSheetConfig.spreadsheetId) {
       appendRowToGoogleSheet(googleAccessToken, dbState.googleSheetConfig.spreadsheetId, 'Lifetime_Memberships', [
         member.memberId,
@@ -658,25 +805,113 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
   };
 
   const addVolunteerRecord = (volunteer: VolunteerRegistration) => {
+    const volunteerWithStatus: VolunteerRegistration = {
+      ...volunteer,
+      status: volunteer.status || 'Verified',
+    };
     setDbState(prev => ({
       ...prev,
-      volunteers: [volunteer, ...prev.volunteers]
+      volunteers: [volunteerWithStatus, ...prev.volunteers]
     }));
+
+    saveVolunteerToFirestore(volunteerWithStatus).catch((err) => {
+      setFirestoreError(err instanceof Error ? err.message : 'Failed to save volunteer to Cloud Firestore');
+    });
 
     if (googleAccessToken && dbState.googleSheetConfig.spreadsheetId) {
       appendRowToGoogleSheet(googleAccessToken, dbState.googleSheetConfig.spreadsheetId, 'Volunteer_Corps', [
-        volunteer.volunteerId,
-        volunteer.fullName,
-        volunteer.email,
-        volunteer.phone,
-        volunteer.district,
-        volunteer.primaryExpertise,
-        volunteer.secondarySkills || '',
-        Array.isArray(volunteer.selectedFocusAreas) ? volunteer.selectedFocusAreas.join('; ') : volunteer.selectedFocusAreas,
-        volunteer.availability,
-        volunteer.joinedDate,
-        volunteer.motivationNote || ''
+        volunteerWithStatus.volunteerId,
+        volunteerWithStatus.fullName,
+        volunteerWithStatus.email,
+        volunteerWithStatus.phone,
+        volunteerWithStatus.district,
+        volunteerWithStatus.primaryExpertise,
+        volunteerWithStatus.secondarySkills || '',
+        Array.isArray(volunteerWithStatus.selectedFocusAreas) ? volunteerWithStatus.selectedFocusAreas.join('; ') : volunteerWithStatus.selectedFocusAreas,
+        volunteerWithStatus.availability,
+        volunteerWithStatus.joinedDate,
+        volunteerWithStatus.motivationNote || ''
       ]);
+    }
+  };
+
+  // Cloud Firestore Admin CRUD Actions
+  const updateVolunteerRecordStatus = async (volunteerId: string, status: 'Active' | 'Pending' | 'Verified') => {
+    setDbState(prev => ({
+      ...prev,
+      volunteers: prev.volunteers.map(v => v.volunteerId === volunteerId ? { ...v, status } : v)
+    }));
+    if (isFirestoreAdmin && firestoreVolunteers.some(v => v.volunteerId === volunteerId)) {
+      await updateVolunteerStatusInFirestore(volunteerId, status);
+    }
+  };
+
+  const updateMembershipRecordStatus = async (memberId: string, status: MemberRecord['status']) => {
+    setDbState(prev => ({
+      ...prev,
+      memberships: prev.memberships.map(m => m.memberId === memberId ? { ...m, status } : m)
+    }));
+    if (isFirestoreAdmin && firestoreMemberships.some(m => m.memberId === memberId)) {
+      await updateMembershipStatusInFirestore(memberId, status);
+    }
+  };
+
+  const updateDonationRecordStatus = async (donationId: string, status: 'Pending' | 'Verified') => {
+    setDbState(prev => ({
+      ...prev,
+      donations: prev.donations.map(d => d.id === donationId ? { ...d, status } : d)
+    }));
+    if (isFirestoreAdmin && firestoreDonations.some(d => d.id === donationId)) {
+      await updateDonationStatusInFirestore(donationId, status);
+    }
+  };
+
+  const deleteVolunteerRecord = async (volunteerId: string) => {
+    setDbState(prev => ({
+      ...prev,
+      volunteers: prev.volunteers.filter(v => v.volunteerId !== volunteerId)
+    }));
+    if (isFirestoreAdmin && firestoreVolunteers.some(v => v.volunteerId === volunteerId)) {
+      await deleteVolunteerInFirestore(volunteerId);
+    }
+  };
+
+  const deleteMembershipRecord = async (memberId: string) => {
+    setDbState(prev => ({
+      ...prev,
+      memberships: prev.memberships.filter(m => m.memberId !== memberId)
+    }));
+    if (isFirestoreAdmin && firestoreMemberships.some(m => m.memberId === memberId)) {
+      await deleteMembershipInFirestore(memberId);
+    }
+  };
+
+  const deleteDonationRecord = async (donationId: string) => {
+    setDbState(prev => ({
+      ...prev,
+      donations: prev.donations.filter(d => d.id !== donationId)
+    }));
+    if (isFirestoreAdmin && firestoreDonations.some(d => d.id === donationId)) {
+      await deleteDonationInFirestore(donationId);
+    }
+  };
+
+  const syncLocalDatabaseToFirestore = async (): Promise<number> => {
+    setIsSyncingFirestore(true);
+    setFirestoreError(null);
+    try {
+      const count = await syncLocalRecordsToFirestore({
+        volunteers: dbState.volunteers,
+        memberships: dbState.memberships,
+        donations: dbState.donations,
+      });
+      return count;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to sync records to Cloud Firestore';
+      setFirestoreError(msg);
+      throw err;
+    } finally {
+      setIsSyncingFirestore(false);
     }
   };
 
@@ -731,13 +966,13 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     const timestamp = new Date().toISOString().split('T')[0];
     switch (tableName) {
       case 'donations':
-        downloadCsvFile(`Afzal_Trust_Donations_${timestamp}.csv`, exportDonationsToCsv(dbState.donations));
+        downloadCsvFile(`Afzal_Trust_Donations_${timestamp}.csv`, exportDonationsToCsv(mergedDonations));
         break;
       case 'memberships':
-        downloadCsvFile(`Afzal_Trust_Memberships_${timestamp}.csv`, exportMembershipsToCsv(dbState.memberships));
+        downloadCsvFile(`Afzal_Trust_Memberships_${timestamp}.csv`, exportMembershipsToCsv(mergedMemberships));
         break;
       case 'volunteers':
-        downloadCsvFile(`Afzal_Trust_Volunteers_${timestamp}.csv`, exportVolunteersToCsv(dbState.volunteers));
+        downloadCsvFile(`Afzal_Trust_Volunteers_${timestamp}.csv`, exportVolunteersToCsv(mergedVolunteers));
         break;
       case 'giftCards':
         downloadCsvFile(`Afzal_Trust_GiftCards_${timestamp}.csv`, exportGiftCardsToCsv(dbState.giftCards));
@@ -761,13 +996,13 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           `Generated: ${new Date().toLocaleString()}`,
           '',
           '--- TABLE: DONATIONS & PLEDGES ---',
-          exportDonationsToCsv(dbState.donations),
+          exportDonationsToCsv(mergedDonations),
           '',
           '--- TABLE: LIFETIME MEMBERSHIPS ---',
-          exportMembershipsToCsv(dbState.memberships),
+          exportMembershipsToCsv(mergedMemberships),
           '',
           '--- TABLE: VOLUNTEER CORPS ---',
-          exportVolunteersToCsv(dbState.volunteers),
+          exportVolunteersToCsv(mergedVolunteers),
           '',
           '--- TABLE: CHARITABLE GIFT CARDS ---',
           exportGiftCardsToCsv(dbState.giftCards),
@@ -1152,16 +1387,31 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       resetToDefaults,
 
       // Operational Database State
-      donations: dbState.donations,
-      memberships: dbState.memberships,
-      volunteers: dbState.volunteers,
+      donations: mergedDonations,
+      memberships: mergedMemberships,
+      volunteers: mergedVolunteers,
       giftCards: dbState.giftCards,
       subscribers: dbState.subscribers,
+      publicDonors,
       addDonationRecord,
       addMemberRecord,
       addVolunteerRecord,
       addGiftCardRecord,
       addSubscriberRecord,
+
+      // Cloud Firestore Database Engine
+      authReady,
+      firestoreConnected,
+      isFirestoreAdmin,
+      isSyncingFirestore,
+      firestoreError,
+      updateVolunteerRecordStatus,
+      updateMembershipRecordStatus,
+      updateDonationRecordStatus,
+      deleteVolunteerRecord,
+      deleteMembershipRecord,
+      deleteDonationRecord,
+      syncLocalDatabaseToFirestore,
 
       // CSV Engine
       downloadTableCsv,

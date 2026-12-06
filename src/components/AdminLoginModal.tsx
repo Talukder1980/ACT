@@ -128,7 +128,7 @@ export const AdminLoginModal: React.FC = () => {
         </form>
 
         <div className="p-4 bg-stone-100 border-t border-stone-200 text-center text-[11px] text-stone-500">
-          {content.general.trustName} · Authorized Board of Trustees Only (Reg. No. {content.general.trustDeedReg || 'ACT-07'})
+          {content.general.trustName} · Authorized Board of Trustees Only (Reg. No. {content.general.trustDeedReg || 'ACT-08'})
         </div>
       </div>
     </div>

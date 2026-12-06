@@ -23,6 +23,7 @@ import { BuildingGiftTier, BuildingGiftRecord } from '../types';
 import { TRUST_NAME, TRUST_MOTTO, TRUST_LOGO_SRC } from '../data/mockData';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
+import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
 import { useContent } from '../context/ContentContext';
 import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
@@ -679,7 +680,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
                       </div>
                     )}
 
-                    <div className="pt-3 border-t border-stone-200 flex items-center justify-between text-xs">
+                    <div className="pt-4 border-t border-stone-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-4 text-xs">
                       <div>
                         <span className="text-[10px] text-stone-500 block uppercase">Registration Code</span>
                         <strong className="font-mono text-emerald-950">{issuedCertificate.certificateNo}</strong>
@@ -688,12 +689,20 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
 
                       {certQrUrl && (
                         <div className="text-center">
-                          <img src={certQrUrl} alt="Building Verification QR" className="w-16 h-16 rounded border border-stone-300" />
+                          <img src={certQrUrl} alt="Building Verification QR" className="w-16 h-16 rounded border border-stone-300 mx-auto" />
                           <span className="text-[8px] font-mono text-emerald-900 block mt-0.5 font-bold uppercase">
                             Verify Inscription
                           </span>
                         </div>
                       )}
+
+                      <div className="flex items-end justify-center sm:justify-end shrink-0">
+                        <OfficialAuthorizationBlock
+                          size="md"
+                          signerName="Sanower Hossain Talukder"
+                          signerTitle="President, Board of Trustees"
+                        />
+                      </div>
                     </div>
 
                   </div>
