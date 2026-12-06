@@ -149,7 +149,7 @@ function buildVolunteerPayload(v: VolunteerRegistration) {
   const payload: Record<string, unknown> = {
     volunteerId,
     fullName: clampStr(v.fullName, 'Volunteer Supporter', 2, 120),
-    email: clampStr(v.email, 'volunteer@afzalcharitabletrust.org.bd', 5, 160),
+    email: clampStr(v.email, 'volunteer@afzalcharitabletrust.org', 5, 160),
     phone: clampStr(v.phone, '+8801700000000', 6, 40),
     district: clampStr(v.district, 'Bogura', 2, 80),
     primaryExpertise: clampStr(v.primaryExpertise, 'Humanitarian Service', 2, 120),
@@ -191,7 +191,7 @@ function buildMembershipPayloads(m: MemberRecord) {
     memberId,
     certificateSerial,
     fullName,
-    email: clampStr(m.email, 'member@afzalcharitabletrust.org.bd', 5, 160),
+    email: clampStr(m.email, 'member@afzalcharitabletrust.org', 5, 160),
     phone: clampStr(m.phone, '+8801700000000', 6, 40),
     district,
     occupation: clampStr(m.occupation, 'Philanthropic Member', 1, 120),
@@ -617,21 +617,33 @@ export async function syncLocalRecordsToFirestore(records: {
 
     for (const m of records.memberships.slice(0, 10)) {
       const { memberId, privatePayload, publicPayload } = buildMembershipPayloads(m);
-      const existingSnap = await getDoc(doc(db, 'memberships', memberId));
-      if (!existingSnap.exists()) {
+      const [existingPrivateSnap, existingPublicSnap] = await Promise.all([
+        getDoc(doc(db, 'memberships', memberId)),
+        getDoc(doc(db, 'public_members', memberId)),
+      ]);
+      if (!existingPrivateSnap.exists()) {
         batch.set(doc(db, 'memberships', memberId), privatePayload, { merge: false });
+        ops++;
+      }
+      if (!existingPublicSnap.exists()) {
         batch.set(doc(db, 'public_members', memberId), publicPayload, { merge: false });
-        ops += 2;
+        ops++;
       }
     }
 
     for (const d of records.donations.slice(0, 10)) {
       const { donationId, privatePayload, publicPayload } = buildDonationPayloads(d);
-      const existingSnap = await getDoc(doc(db, 'donations', donationId));
-      if (!existingSnap.exists()) {
+      const [existingPrivateSnap, existingPublicSnap] = await Promise.all([
+        getDoc(doc(db, 'donations', donationId)),
+        getDoc(doc(db, 'public_donors', donationId)),
+      ]);
+      if (!existingPrivateSnap.exists()) {
         batch.set(doc(db, 'donations', donationId), privatePayload, { merge: false });
+        ops++;
+      }
+      if (!existingPublicSnap.exists()) {
         batch.set(doc(db, 'public_donors', donationId), publicPayload, { merge: false });
-        ops += 2;
+        ops++;
       }
     }
 

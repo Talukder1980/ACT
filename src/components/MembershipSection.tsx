@@ -91,7 +91,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
   // Load QR whenever current member changes
   useEffect(() => {
     if (currentMember) {
-      const verifyPayload = `https://afzalcharitabletrust.org.bd/verify?id=${currentMember.memberId}&cert=${currentMember.certificateSerial}`;
+      const verifyPayload = `https://afzalcharitabletrust.org/verify?id=${currentMember.memberId}&cert=${currentMember.certificateSerial}`;
       generateQrDataUrl(verifyPayload, 180).then(url => setCertificateQrUrl(url));
     }
   }, [currentMember]);

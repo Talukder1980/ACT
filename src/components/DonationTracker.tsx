@@ -137,7 +137,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
 
     const receiptNo = `ACT-DON-${Date.now().toString().slice(-6)}`;
     const donorDisplay = isAnonymous ? 'Anonymous Supporter' : (donorName.trim() || 'Generous Supporter');
-    const qrUrl = await generateQrDataUrl(`https://afzalcharitabletrust.org.bd/receipt/${receiptNo}`, 160);
+    const qrUrl = await generateQrDataUrl(`https://afzalcharitabletrust.org/receipt/${receiptNo}`, 160);
 
     setTimeout(() => {
       // Update Campaign raised amount via CMS context

@@ -56,7 +56,7 @@ export default function App() {
     setIsQrModalOpen(true);
   };
 
-  const handleOpenShare = (title: string, text: string, url = window.location.href) => {
+  const handleOpenShare = (title: string, text: string, url = 'https://afzalcharitabletrust.org') => {
     setShareModalData({
       isOpen: true,
       title,

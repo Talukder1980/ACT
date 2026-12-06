@@ -128,7 +128,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Commitment to Supporter Privacy</span>
                 </h3>
                 <p>
-                  At <strong>{TRUST_NAME}</strong>, we consider the trust of our donors, lifetime members, volunteers, and beneficiaries our highest institutional asset. This Privacy Policy details how we collect, safeguard, utilize, and protect personal information provided through our official website (<code className="text-emerald-900 bg-emerald-50 px-1 py-0.5 rounded font-mono text-xs">afzalcharitabletrust.org.bd</code>).
+                  At <strong>{TRUST_NAME}</strong>, we consider the trust of our donors, lifetime members, volunteers, and beneficiaries our highest institutional asset. This Privacy Policy details how we collect, safeguard, utilize, and protect personal information provided through our official website (<code className="text-emerald-900 bg-emerald-50 px-1 py-0.5 rounded font-mono text-xs">afzalcharitabletrust.org</code>).
                 </p>
               </div>
 
@@ -214,7 +214,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   Under applicable laws of Bangladesh, you retain the right to inspect your stored registration record, update contact details, or request total deletion from our newsletter and volunteer registries.
                 </p>
                 <div className="p-3 bg-stone-100 rounded-xl text-xs space-y-1">
-                  <div><strong>Trust Data Protection Desk:</strong> <span className="font-mono">privacy@afzalcharitabletrust.org.bd</span></div>
+                  <div><strong>Trust Data Protection Desk:</strong> <span className="font-mono">privacy@afzalcharitabletrust.org</span></div>
                   <div><strong>Secretariat:</strong> {hqAddr}</div>
                 </div>
               </div>
@@ -240,7 +240,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   <span>Acceptance of Agreement</span>
                 </h3>
                 <p>
-                  By accessing, browsing, registering, or transmitting contributions through <code className="text-emerald-900 bg-emerald-50 px-1 py-0.5 rounded font-mono text-xs">afzalcharitabletrust.org.bd</code>, you legally accept and agree to be bound by these Terms and Conditions and our Constitution. If you do not agree, you must refrain from using this website.
+                  By accessing, browsing, registering, or transmitting contributions through <code className="text-emerald-900 bg-emerald-50 px-1 py-0.5 rounded font-mono text-xs">afzalcharitabletrust.org</code>, you legally accept and agree to be bound by these Terms and Conditions and our Constitution. If you do not agree, you must refrain from using this website.
                 </p>
               </div>
 
@@ -282,7 +282,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   All contributions made to {TRUST_NAME} (including general relief funds, ৳250 lifetime membership subscriptions, gift card vouchers, and Orphanage & Widows Home building gifts) represent irrevocable philanthropic donations.
                 </p>
                 <p className="text-stone-600 text-xs">
-                  Refunds are granted strictly in the event of an inadvertent technical duplicate transaction or confirmed unauthorized card processing, provided written notice with proof of debit is submitted to <span className="font-mono">accounts@afzalcharitabletrust.org.bd</span> within fourteen (14) calendar days of transaction date.
+                  Refunds are granted strictly in the event of an inadvertent technical duplicate transaction or confirmed unauthorized card processing, provided written notice with proof of debit is submitted to <span className="font-mono">accounts@afzalcharitabletrust.org</span> within fourteen (14) calendar days of transaction date.
                 </p>
               </div>
 

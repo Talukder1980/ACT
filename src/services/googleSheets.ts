@@ -277,7 +277,7 @@ export async function appendRowToGoogleSheet(
   accessToken: string,
   spreadsheetId: string,
   sheetName: string,
-  rowValues: any[]
+  rowValues: (string | number | boolean)[]
 ): Promise<boolean> {
   try {
     const response = await fetch(

@@ -25,12 +25,12 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
   const getUrlForType = (type: 'donate' | 'membership' | 'general') => {
     switch (type) {
       case 'donate':
-        return 'https://afzalcharitabletrust.org.bd/donate?ref=event_qr';
+        return 'https://afzalcharitabletrust.org/donate?ref=event_qr';
       case 'membership':
-        return 'https://afzalcharitabletrust.org.bd/membership?ref=event_qr';
+        return 'https://afzalcharitabletrust.org/membership?ref=event_qr';
       case 'general':
       default:
-        return 'https://afzalcharitabletrust.org.bd/?ref=event_qr';
+        return 'https://afzalcharitabletrust.org/?ref=event_qr';
     }
   };
 
@@ -44,8 +44,19 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(activeUrl);
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(activeUrl);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = activeUrl;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

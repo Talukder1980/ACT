@@ -14,7 +14,7 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
   onClose,
   title = 'Share Afzal Charitable Trust Impact',
   text = 'Support Afzal Charitable Trust: Transforming lives across Bangladesh through education, healthcare, and poverty relief.',
-  url = window.location.href
+  url = 'https://afzalcharitabletrust.org'
 }) => {
   const [copied, setCopied] = useState(false);
 
@@ -50,8 +50,20 @@ export const SocialShareModal: React.FC<SocialShareModalProps> = ({
     }
   ];
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(`${text}\n${url}`);
+  const handleCopy = async () => {
+    const shareValue = `${text}\n${url}`;
+    try {
+      await navigator.clipboard.writeText(shareValue);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareValue;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

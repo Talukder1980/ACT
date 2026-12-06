@@ -2543,8 +2543,8 @@ export const AdminModal: React.FC = () => {
                                 try {
                                   await createAndSyncGoogleSpreadsheet(customSheetTitle);
                                   showToast('Master Google Spreadsheet created and synced!');
-                                } catch (err: any) {
-                                  showToast(`Error: ${err.message}`);
+                                } catch (err: unknown) {
+                                  showToast(`Error: ${err instanceof Error ? err.message : 'Unable to create spreadsheet'}`);
                                 }
                               }}
                               className="w-full py-2.5 px-4 bg-emerald-800 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
@@ -2570,8 +2570,8 @@ export const AdminModal: React.FC = () => {
                                 try {
                                   const count = await syncNowToGoogleSheet();
                                   showToast(`Synced ${count} cells to Google Sheets successfully!`);
-                                } catch (err: any) {
-                                  showToast(`Error: ${err.message}`);
+                                } catch (err: unknown) {
+                                  showToast(`Error: ${err instanceof Error ? err.message : 'Unable to sync spreadsheet'}`);
                                 }
                               }}
                               className="w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50"

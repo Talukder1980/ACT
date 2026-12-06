@@ -246,7 +246,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
   const [showFlyerModal, setShowFlyerModal] = useState<boolean>(false);
 
   useEffect(() => {
-    generateQrDataUrl('https://afzalcharitabletrust.org.bd/#volunteer', 280)
+    generateQrDataUrl('https://afzalcharitabletrust.org/#volunteer', 280)
       .then(url => setSignupQrUrl(url));
   }, []);
 
@@ -303,7 +303,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
 
     setIsSubmitting(true);
     const volId = `ACT-VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org.bd/volunteer/verify/${volId}`, 160);
+    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/volunteer/verify/${volId}`, 160);
 
     const selectedAreaLabels = selectedFocusAreas.map(id => {
       const found = FOCUS_AREAS.find(f => f.id === id);
@@ -1074,7 +1074,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                     Scan With Smartphone Camera
                   </span>
                   <span className="text-[9px] text-stone-500">
-                    afzalcharitabletrust.org.bd/#volunteer
+                    afzalcharitabletrust.org/#volunteer
                   </span>
                 </div>
 
@@ -1095,7 +1095,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                 <button
                   onClick={() => onOpenShare(
                     'Afzal Volunteer Recruitment QR Code',
-                    'Join the nationwide volunteer movement with Afzal Charitable Trust! Scan the QR code or sign up at afzalcharitabletrust.org.bd/#volunteer'
+                    'Join the nationwide volunteer movement with Afzal Charitable Trust! Scan the QR code or sign up at afzalcharitabletrust.org/#volunteer'
                   )}
                   className="px-5 py-3 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-semibold flex items-center gap-1.5"
                 >

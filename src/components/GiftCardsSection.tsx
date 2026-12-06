@@ -107,7 +107,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
     const effectiveCause = selectedCauseOverride || selectedTier.charitableCause;
 
     const qrUrl = await generateQrDataUrl(
-      `https://afzalcharitabletrust.org.bd/gift-verify?voucher=${voucherCode}&cert=${certificateNumber}`,
+      `https://afzalcharitabletrust.org/gift-verify?voucher=${voucherCode}&cert=${certificateNumber}`,
       180
     );
 
@@ -184,10 +184,21 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
     }, 1500);
   };
 
-  const handleCopyVoucher = () => {
+  const handleCopyVoucher = async () => {
     if (!activeCertificate) return;
-    const shareText = `Afzal Charitable Trust Gift Card Voucher: ${activeCertificate.voucherCode} ($${activeCertificate.amountUSD} USD / ৳${activeCertificate.approxBDT.toLocaleString()} BDT dedicated for ${activeCertificate.charitableCause}). Verify: https://afzalcharitabletrust.org.bd/gift-verify?voucher=${activeCertificate.voucherCode}`;
-    navigator.clipboard.writeText(shareText);
+    const shareText = `Afzal Charitable Trust Gift Card Voucher: ${activeCertificate.voucherCode} ($${activeCertificate.amountUSD} USD / ৳${activeCertificate.approxBDT.toLocaleString()} BDT dedicated for ${activeCertificate.charitableCause}). Verify: https://afzalcharitabletrust.org/gift-verify?voucher=${activeCertificate.voucherCode}`;
+    try {
+      await navigator.clipboard.writeText(shareText);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = shareText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
   };
@@ -990,7 +1001,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
 
             {/* Email Meta Headers */}
             <div className="p-4 bg-stone-50 border-b border-stone-200 text-xs text-stone-700 space-y-1 font-mono">
-              <div><strong className="text-stone-900">From:</strong> Afzal Charitable Trust &lt;gifts@afzalcharitabletrust.org.bd&gt;</div>
+              <div><strong className="text-stone-900">From:</strong> Afzal Charitable Trust &lt;gifts@afzalcharitabletrust.org&gt;</div>
               <div><strong className="text-stone-900">To:</strong> {activeCertificate.recipientEmail} {activeCertificate.deliveryOption !== 'purchaser' ? `(CC: ${activeCertificate.purchaserEmail})` : ''}</div>
               <div><strong className="text-stone-900">Subject:</strong> You have received a ${activeCertificate.amountUSD} USD Philanthropic Gift Certificate from {activeCertificate.purchaserName}!</div>
               <div><strong className="text-stone-900">Date:</strong> {activeCertificate.datePurchased} at {activeCertificate.emailDispatchedAt}</div>
@@ -1058,7 +1069,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
               <div className="pt-4 border-t border-stone-200 text-[11px] text-stone-500 space-y-1">
                 <div>{content.general.trustName} · Registered Non-Profit Charter, Bangladesh</div>
                 <div>Headquarters: {content.general.hqAddress || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh'}</div>
-                <div>Web: https://afzalcharitabletrust.org.bd · Direct Gateway Trust Deed {content.general.trustDeedReg || 'ACT-08'}</div>
+                <div>Web: https://afzalcharitabletrust.org · Direct Gateway Trust Deed {content.general.trustDeedReg || 'ACT-08'}</div>
               </div>
             </div>
 

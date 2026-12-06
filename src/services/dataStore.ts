@@ -10,7 +10,6 @@ import {
   PurchasedGiftCard, 
   SubscriberRecord 
 } from '../types';
-import { INITIAL_RECENT_DONORS } from '../data/mockData';
 
 const DB_STORAGE_KEY = 'act_operational_database_v1';
 
@@ -211,14 +210,21 @@ export function loadDatabase(): DatabaseState {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        ...INITIAL_DATABASE,
-        ...parsed,
-        googleSheetConfig: {
-          ...INITIAL_DATABASE.googleSheetConfig,
-          ...(parsed.googleSheetConfig || {})
-        }
-      };
+      if (parsed && typeof parsed === 'object') {
+        return {
+          ...INITIAL_DATABASE,
+          ...parsed,
+          donations: Array.isArray(parsed.donations) ? parsed.donations : INITIAL_DATABASE.donations,
+          memberships: Array.isArray(parsed.memberships) ? parsed.memberships : INITIAL_DATABASE.memberships,
+          volunteers: Array.isArray(parsed.volunteers) ? parsed.volunteers : INITIAL_DATABASE.volunteers,
+          giftCards: Array.isArray(parsed.giftCards) ? parsed.giftCards : INITIAL_DATABASE.giftCards,
+          subscribers: Array.isArray(parsed.subscribers) ? parsed.subscribers : INITIAL_DATABASE.subscribers,
+          googleSheetConfig: {
+            ...INITIAL_DATABASE.googleSheetConfig,
+            ...(parsed.googleSheetConfig || {})
+          }
+        };
+      }
     }
   } catch (err) {
     console.error('Failed to parse database from localStorage:', err);

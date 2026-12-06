@@ -198,7 +198,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
 
     setIsSubmitting(true);
     const certNo = `ACT-BLD-CERT-${Math.floor(1000 + Math.random() * 9000)}`;
-    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org.bd/building-cert/${certNo}`, 170);
+    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/building-cert/${certNo}`, 170);
 
     setTimeout(() => {
       const newRecord: BuildingGiftRecord = {

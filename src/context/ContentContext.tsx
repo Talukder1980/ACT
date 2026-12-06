@@ -93,8 +93,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     regNumber: "ACT-08",
     hotlinePhone: "09617401208",
     phone: "09617401208",
-    contactEmail: "info@afzalcharitabletrust.org.bd",
-    email: "info@afzalcharitabletrust.org.bd",
+    contactEmail: "info@afzalcharitabletrust.org",
+    email: "info@afzalcharitabletrust.org",
     supportGmail: "support.afzaltrust@gmail.com",
     hqAddress: "Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh",
     address: "Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh",
@@ -314,6 +314,16 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           savedGeneral.hotlinePhone = DEFAULT_SITE_CONTENT.general.hotlinePhone;
           savedGeneral.phone = DEFAULT_SITE_CONTENT.general.phone;
           localStorage.setItem(phoneMigrationKey, '1');
+        }
+        const domainMigrationKey = 'act_domain_org_v1_migrated';
+        if (!localStorage.getItem(domainMigrationKey)) {
+          if (typeof savedGeneral.contactEmail === 'string' && savedGeneral.contactEmail.endsWith('.org.bd')) {
+            savedGeneral.contactEmail = DEFAULT_SITE_CONTENT.general.contactEmail;
+          }
+          if (typeof savedGeneral.email === 'string' && savedGeneral.email.endsWith('.org.bd')) {
+            savedGeneral.email = DEFAULT_SITE_CONTENT.general.email;
+          }
+          localStorage.setItem(domainMigrationKey, '1');
         }
         const normalizedCampaigns = (Array.isArray(parsed.campaigns) ? parsed.campaigns : INITIAL_CAMPAIGNS).map((c: Campaign) => ({
           ...c,
@@ -714,8 +724,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
 
       setSyncStatusMessage(`Successfully synced ${res.totalUpdatedCells} cells at ${now}`);
       return res.totalUpdatedCells;
-    } catch (error: any) {
-      setSyncStatusMessage(`Sync error: ${error.message}`);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      setSyncStatusMessage(`Sync error: ${message}`);
       throw error;
     } finally {
       setIsSyncingGoogleSheet(false);
@@ -1078,8 +1089,9 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       }
 
       return { success: false, count: 0, message: `Import not supported for ${tableName}.` };
-    } catch (err: any) {
-      return { success: false, count: 0, message: `Error parsing CSV: ${err.message}` };
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { success: false, count: 0, message: `Error parsing CSV: ${message}` };
     }
   };
 
