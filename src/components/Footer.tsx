@@ -17,6 +17,8 @@ import { TrustLogo } from './TrustLogo';
 import { LegalModal } from './LegalModal';
 
 interface FooterProps {
+  onOpenAbout?: () => void;
+  onNavigateSection?: (sectionId: string) => void;
   onOpenQr: () => void;
   onOpenMembership: () => void;
   onOpenDonate: () => void;
@@ -24,6 +26,8 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  onOpenAbout,
+  onNavigateSection,
   onOpenQr,
   onOpenMembership: _onOpenMembership,
   onOpenDonate: _onOpenDonate,
@@ -36,6 +40,13 @@ export const Footer: React.FC<FooterProps> = ({
   const openLegal = (tab: 'privacy' | 'terms') => {
     setLegalModalTab(tab);
     setLegalModalOpen(true);
+  };
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    if (onNavigateSection) {
+      e.preventDefault();
+      onNavigateSection(sectionId);
+    }
   };
 
   return (
@@ -83,52 +94,61 @@ export const Footer: React.FC<FooterProps> = ({
             </h4>
             <ul className="space-y-2 text-xs text-stone-400">
               <li>
-                <a href="#mission-vision" className="hover:text-white transition-colors">
-                  Mission & Vision Statements
+                <button
+                  type="button"
+                  onClick={() => (onOpenAbout ? onOpenAbout() : onNavigateSection?.('about-us'))}
+                  className="hover:text-amber-300 transition-colors font-medium text-left"
+                >
+                  About Us &amp; Founding Story
+                </button>
+              </li>
+              <li>
+                <a href="#mission-vision" onClick={(e) => handleLinkClick(e, 'mission-vision')} className="hover:text-white transition-colors">
+                  Mission &amp; Vision Statements
                 </a>
               </li>
               <li>
-                <a href="#pillars" className="hover:text-white transition-colors">
+                <a href="#pillars" onClick={(e) => handleLinkClick(e, 'pillars')} className="hover:text-white transition-colors">
                   {content.pillars.length} Action Pillars
                 </a>
               </li>
               <li>
-                <a href="#orphanage-widows-building" className="hover:text-amber-300 transition-colors font-medium">
-                  Orphanage & Widows Home Building
+                <a href="#orphanage-widows-building" onClick={(e) => handleLinkClick(e, 'orphanage-widows-building')} className="hover:text-amber-300 transition-colors font-medium">
+                  Orphanage &amp; Widows Home Building
                 </a>
               </li>
               <li>
-                <a href="#membership" className="hover:text-amber-300 transition-colors">
-                  Lifetime Membership (৳250) & Certificate
+                <a href="#membership" onClick={(e) => handleLinkClick(e, 'membership')} className="hover:text-amber-300 transition-colors">
+                  Lifetime Membership (৳250) &amp; Certificate
                 </a>
               </li>
               <li>
-                <a href="#notices" className="hover:text-white transition-colors">
-                  Trust Notice Board & Gazettes
+                <a href="#notices" onClick={(e) => handleLinkClick(e, 'notices')} className="hover:text-white transition-colors">
+                  Trust Notice Board &amp; Gazettes
                 </a>
               </li>
               <li>
-                <a href="#donations" className="hover:text-white transition-colors">
+                <a href="#donations" onClick={(e) => handleLinkClick(e, 'donations')} className="hover:text-white transition-colors">
                   Donation Progress Tracker
                 </a>
               </li>
               <li>
-                <a href="#volunteer" className="hover:text-amber-300 transition-colors font-medium">
+                <a href="#volunteer" onClick={(e) => handleLinkClick(e, 'volunteer')} className="hover:text-amber-300 transition-colors font-medium">
                   Volunteer Corps Enlistment
                 </a>
               </li>
               <li>
-                <a href="#gallery" className="hover:text-white transition-colors">
+                <a href="#gallery" onClick={(e) => handleLinkClick(e, 'gallery')} className="hover:text-white transition-colors">
                   Documentary Photo Gallery
                 </a>
               </li>
               <li>
-                <a href="#giftcards" className="hover:text-rose-300 transition-colors">
+                <a href="#giftcards" onClick={(e) => handleLinkClick(e, 'giftcards')} className="hover:text-rose-300 transition-colors">
                   Charitable Gift Cards ($5 - $100)
                 </a>
               </li>
               <li>
-                <a href="#tax-benefits" className="hover:text-amber-300 transition-colors font-medium">
+                <a href="#tax-benefits" onClick={(e) => handleLinkClick(e, 'tax-benefits')} className="hover:text-amber-300 transition-colors font-medium">
                   Tax Benefits for Donors (15% NBR Rebate)
                 </a>
               </li>

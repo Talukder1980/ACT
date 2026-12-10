@@ -780,7 +780,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     }));
   };
 
-  // Sequential ID & Certificate Number Generators (starting from 0001)
+  // Sequential ID & Certificate Number Generators (membership starts from 001; other trackers from 0001)
   const getNextMemberIds = async (): Promise<{ memberId: string; certificateSerial: string }> => {
     const counters = loadSequenceCounters();
     const maxMemberSeq = extractMaxSequence(
@@ -797,7 +797,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       ...loadSequenceCounters(),
       member: resolvedSeq,
     });
-    const suffix = formatSequenceNumber(resolvedSeq);
+    const suffix = formatSequenceNumber(resolvedSeq, 3);
     return {
       memberId: `ACT-MEM-2026-${suffix}`,
       certificateSerial: `CERT-BD-ACT-${suffix}`,
@@ -1222,7 +1222,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           if (!hasExplicitMemberId || !hasExplicitCertSerial) {
             nextMemSeq += 1;
           }
-          const suffix = formatSequenceNumber(Math.max(1, nextMemSeq));
+          const suffix = formatSequenceNumber(Math.max(1, nextMemSeq), 3);
           return {
             memberId: r[0] || `ACT-MEM-2026-${suffix}`,
             certificateSerial: r[1] || `CERT-BD-ACT-${suffix}`,

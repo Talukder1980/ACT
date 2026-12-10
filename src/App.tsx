@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ContentProvider } from './context/ContentContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { AboutUsSection } from './components/AboutUsSection';
 import { MissionVision } from './components/MissionVision';
 import { PillarsGrid } from './components/PillarsGrid';
 import { OrphanageWidowsBuildingSection } from './components/OrphanageWidowsBuildingSection';
@@ -30,6 +31,9 @@ import { WelcomeNoticeModal } from './components/WelcomeNoticeModal';
 import { FirestoreErrorBoundary } from './components/FirestoreErrorBoundary';
 
 export default function App() {
+  const [activePage, setActivePage] = useState<'home' | 'about'>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#about-us' ? 'about' : 'home'
+  );
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [shareModalData, setShareModalData] = useState<{
     isOpen: boolean;
@@ -52,6 +56,16 @@ export default function App() {
   const [highContrast, setHighContrast] = useState(false);
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(0);
 
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#about-us') {
+        setActivePage('about');
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
   const handleOpenQr = () => {
     setIsQrModalOpen(true);
   };
@@ -65,10 +79,51 @@ export default function App() {
     });
   };
 
+  const handleOpenAboutPage = () => {
+    setActivePage('about');
+    if (window.location.hash !== '#about-us') {
+      window.history.replaceState(null, '', '#about-us');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleScrollTo = (id: string) => {
+    if (id === 'about-us') {
+      handleOpenAboutPage();
+      return;
+    }
+    if (activePage !== 'home') {
+      setActivePage('home');
+      if (window.location.hash === '#about-us') {
+        window.history.replaceState(null, '', `#${id}`);
+      }
+      window.setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleBackHome = (targetSectionId?: string) => {
+    setActivePage('home');
+    if (targetSectionId) {
+      window.history.replaceState(null, '', `#${targetSectionId}`);
+      window.setTimeout(() => {
+        const el = document.getElementById(targetSectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 60);
+    } else {
+      window.history.replaceState(null, '', window.location.pathname);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -92,84 +147,109 @@ export default function App() {
 
         {/* Top Bar Navigation */}
         <Navbar
+          activePage={activePage}
+          onGoHome={() => handleBackHome()}
+          onOpenAbout={handleOpenAboutPage}
           onOpenQr={handleOpenQr}
           onOpenMembership={() => handleScrollTo('membership')}
           onOpenDonate={() => handleScrollTo('donations')}
+          onNavigateSection={handleScrollTo}
         />
 
         <main id="main-content" className="flex-1">
-          {/* 1. Hero Section */}
-          <Hero
-            onOpenMembership={() => handleScrollTo('membership')}
-            onOpenDonate={() => handleScrollTo('donations')}
-            onOpenQr={handleOpenQr}
-          />
+          {activePage === 'about' ? (
+            <AboutUsSection
+              mode="page"
+              onBackHome={handleBackHome}
+              onOpenDonate={() => handleBackHome('donations')}
+              onOpenMembership={() => handleBackHome('membership')}
+            />
+          ) : (
+            <>
+              {/* 1. Hero Section */}
+              <Hero
+                onOpenMembership={() => handleScrollTo('membership')}
+                onOpenDonate={() => handleScrollTo('donations')}
+                onOpenQr={handleOpenQr}
+              />
 
-          {/* 2. Official Mission & Vision Statements */}
-          <MissionVision />
+              {/* 2. About Us & Founding Heritage */}
+              <AboutUsSection
+                mode="section"
+                onOpenAboutPage={handleOpenAboutPage}
+                onOpenDonate={() => handleScrollTo('donations')}
+                onOpenMembership={() => handleScrollTo('membership')}
+              />
 
-          {/* 3. Core Pillars of Action */}
-          <PillarsGrid
-            onOpenDonate={(cause) => {
-              setDonationPreset({ cause, triggerKey: Date.now() });
-              handleScrollTo('donations');
-            }}
-            onOpenShare={handleOpenShare}
-          />
+              {/* 3. Official Mission & Vision Statements */}
+              <MissionVision />
 
-          {/* 4. Special Gift for Orphanage & Widows Home Building (with dedicated Gift Tracker) */}
-          <OrphanageWidowsBuildingSection
-            onOpenShare={handleOpenShare}
-          />
+              {/* 4. Core Pillars of Action */}
+              <PillarsGrid
+                onOpenDonate={(cause) => {
+                  setDonationPreset({ cause, triggerKey: Date.now() });
+                  handleScrollTo('donations');
+                }}
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 5. Membership Subscription (৳250) & Verified Certificate */}
-          <MembershipSection
-            onOpenShare={handleOpenShare}
-            onOpenQr={handleOpenQr}
-          />
+              {/* 5. Special Gift for Orphanage & Widows Home Building (with dedicated Gift Tracker) */}
+              <OrphanageWidowsBuildingSection
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 5. Trust Notice Board */}
-          <NoticeBoard
-            onOpenShare={handleOpenShare}
-          />
+              {/* 6. Membership Subscription (৳250) & Verified Certificate */}
+              <MembershipSection
+                onOpenShare={handleOpenShare}
+                onOpenQr={handleOpenQr}
+              />
 
-          {/* 6. Donation Progress Tracker & Live Drives */}
-          <DonationTracker
-            onOpenShare={handleOpenShare}
-            onOpenQr={handleOpenQr}
-            donationPreset={donationPreset}
-          />
+              {/* 7. Trust Notice Board */}
+              <NoticeBoard
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 7. Tax Benefits for Donors (NBR Bangladesh Statutory Rebate & Calculator) */}
-          <TaxBenefitsSection
-            onOpenDonate={(amt) => {
-              setDonationPreset({ amountBDT: amt, triggerKey: Date.now() });
-              handleScrollTo('donations');
-            }}
-            onOpenShare={handleOpenShare}
-          />
+              {/* 8. Donation Progress Tracker & Live Drives */}
+              <DonationTracker
+                onOpenShare={handleOpenShare}
+                onOpenQr={handleOpenQr}
+                donationPreset={donationPreset}
+              />
 
-          {/* 8. Documentary Photo Gallery */}
-          <PhotoGallery
-            onOpenShare={handleOpenShare}
-          />
+              {/* 9. Tax Benefits for Donors (NBR Bangladesh Statutory Rebate & Calculator) */}
+              <TaxBenefitsSection
+                onOpenDonate={(amt) => {
+                  setDonationPreset({ amountBDT: amt, triggerKey: Date.now() });
+                  handleScrollTo('donations');
+                }}
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 8. Dedicated Gift Cards Pavilion ($5 - $100 in 6 Colors & Clear Fonts) */}
-          <GiftCardsSection
-            onOpenShare={handleOpenShare}
-          />
+              {/* 10. Documentary Photo Gallery */}
+              <PhotoGallery
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 9. Volunteer Signup & Community Mobilization */}
-          <VolunteerSection
-            onOpenShare={handleOpenShare}
-          />
+              {/* 11. Dedicated Gift Cards Pavilion ($5 - $100 in 6 Colors & Clear Fonts) */}
+              <GiftCardsSection
+                onOpenShare={handleOpenShare}
+              />
 
-          {/* 10. Monthly Email Newsletter Subscription Form */}
-          <NewsletterSubscription />
+              {/* 12. Volunteer Signup & Community Mobilization */}
+              <VolunteerSection
+                onOpenShare={handleOpenShare}
+              />
+
+              {/* 13. Monthly Email Newsletter Subscription Form */}
+              <NewsletterSubscription />
+            </>
+          )}
         </main>
 
-        {/* 11. Institutional Footer */}
+        {/* 14. Institutional Footer */}
         <Footer
+          onOpenAbout={handleOpenAboutPage}
+          onNavigateSection={handleScrollTo}
           onOpenQr={handleOpenQr}
           onOpenMembership={() => handleScrollTo('membership')}
           onOpenDonate={() => handleScrollTo('donations')}

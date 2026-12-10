@@ -15,15 +15,20 @@ import {
   Bell,
   Camera,
   ShieldCheck,
-  Receipt
+  Receipt,
+  BookOpen
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { TrustLogo } from './TrustLogo';
 
 interface NavbarProps {
+  activePage?: 'home' | 'about';
+  onGoHome?: () => void;
+  onOpenAbout?: () => void;
   onOpenQr: () => void;
   onOpenMembership: () => void;
   onOpenDonate: () => void;
+  onNavigateSection?: (sectionId: string) => void;
 }
 
 interface NavCategoryItem {
@@ -36,9 +41,13 @@ interface NavCategoryItem {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
+  activePage = 'home',
+  onGoHome,
+  onOpenAbout,
   onOpenQr,
   onOpenMembership,
   onOpenDonate,
+  onNavigateSection,
 }) => {
   const { content } = useContent();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -50,6 +59,13 @@ export const Navbar: React.FC<NavbarProps> = ({
     {
       category: 'Capital Endowments & Core Pillars',
       items: [
+        {
+          id: 'about-us',
+          label: 'About Us & Founding Story',
+          href: '#about-us',
+          icon: BookOpen,
+          description: 'Founded in 2026 by Sultana Begum in Bogura in memory of Late Afzal Hossain Talukder.',
+        },
         {
           id: 'orphanage',
           label: 'Orphanage & Widows Home',
@@ -155,6 +171,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const handleNavClick = (href: string) => {
     setDrawerOpen(false);
     setDropdownOpen(false);
+    if (href === '#about-us' && onOpenAbout) {
+      onOpenAbout();
+      return;
+    }
+    const targetId = href.replace(/^#/, '');
+    if (onNavigateSection) {
+      onNavigateSection(targetId);
+      return;
+    }
     const element = document.querySelector(href);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -170,6 +195,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Left: Brand Identity Logo */}
             <a
               href="#"
+              onClick={(e) => {
+                if (onGoHome) {
+                  e.preventDefault();
+                  onGoHome();
+                }
+              }}
               className="flex items-center gap-2.5 text-stone-950 hover:text-emerald-900 transition-colors py-2"
             >
               <TrustLogo size="sm" />
@@ -183,15 +214,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </a>
 
-            {/* Center: Clean Vertical Dropdown (Instead of showing all 7 links horizontal) */}
+            {/* Center: Clean About Us Link & Vertical Dropdown */}
             <div className="hidden md:flex items-center gap-3">
-              
+              <button
+                type="button"
+                onClick={() => handleNavClick('#about-us')}
+                className={`px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors underline-offset-4 ${
+                  activePage === 'about'
+                    ? 'text-emerald-900 underline'
+                    : 'text-stone-700 hover:text-emerald-900 hover:underline'
+                }`}
+              >
+                About Us
+              </button>
+
               {/* Highlight Primary Button */}
               <button
                 onClick={() => handleNavClick('#orphanage-widows-building')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors border border-emerald-200/80"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors border border-emerald-200/80 whitespace-nowrap shrink-0"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
                 <Building2 className="w-3.5 h-3.5 text-emerald-800" />
                 <span>Building Sanctuary</span>
               </button>

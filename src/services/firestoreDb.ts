@@ -286,12 +286,17 @@ function isPermissionDeniedError(err: unknown): boolean {
   return code.includes('permission-denied') || msg.includes('Missing or insufficient permissions');
 }
 
-function bumpSequentialId(id: string, pattern: RegExp, offset: number): string | null {
+function bumpSequentialId(
+  id: string,
+  pattern: RegExp,
+  offset: number,
+  minDigits = 4
+): string | null {
   const match = id.trim().match(pattern);
   if (!match || !match[1]) return null;
   const current = parseInt(match[1], 10);
   if (!Number.isFinite(current)) return null;
-  const next = String(current + offset).padStart(4, '0');
+  const next = String(current + offset).padStart(minDigits, '0');
   const prefix = id.slice(0, id.length - match[1].length);
   return `${prefix}${next}`;
 }
@@ -340,11 +345,12 @@ export async function saveMembershipToFirestore(
       };
     } catch (error) {
       if (attempt < maxRetries && isPermissionDeniedError(error)) {
-        const nextMemberId = bumpSequentialId(memberId, /^ACT-MEM-\d{4}-(\d+)$/i, 1);
+        const nextMemberId = bumpSequentialId(memberId, /^ACT-MEM-\d{4}-(\d+)$/i, 1, 3);
         const nextCert = bumpSequentialId(
           currentMember.certificateSerial,
           /^CERT-BD-ACT-(\d+)$/i,
-          1
+          1,
+          3
         );
         if (nextMemberId && nextCert) {
           currentMember = {
@@ -420,7 +426,7 @@ export async function findNextAvailableMemberSequence(
 ): Promise<number> {
   let candidate = Math.max(1, Math.floor(startFrom));
   for (let i = 0; i < maxChecks; i++) {
-    const padded = String(candidate).padStart(4, '0');
+    const padded = String(candidate).padStart(3, '0');
     const candidateId = `ACT-MEM-2026-${padded}`;
     try {
       const snap = await getDoc(doc(db, 'public_members', candidateId));

@@ -65,8 +65,8 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
     if (!formData.fullName || !formData.email || !formData.phone) return;
 
     setIsProcessing(true);
-    let memberId = 'ACT-MEM-2026-0001';
-    let certificateSerial = 'CERT-BD-ACT-0001';
+    let memberId = 'ACT-MEM-2026-001';
+    let certificateSerial = 'CERT-BD-ACT-001';
     try {
       const nextIds = await getNextMemberIds();
       memberId = nextIds.memberId;
@@ -626,14 +626,14 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                 Official Trust Member Verification
               </h3>
               <p className="text-xs text-stone-600 mt-1">
-                Enter any Member ID (e.g. ACT-MEM-2026-0001) or Certificate Serial to verify authenticity.
+                Enter any Member ID (e.g. ACT-MEM-2026-001) or Certificate Serial to verify authenticity.
               </p>
             </div>
 
             <form onSubmit={handleVerifySearch} className="flex items-center gap-2 mb-6">
               <input
                 type="text"
-                placeholder="Enter Member ID or Name (e.g. ACT-MEM-2026-0001)"
+                placeholder="Enter Member ID or Name (e.g. ACT-MEM-2026-001)"
                 value={verifyQuery}
                 onChange={(e) => setVerifyQuery(e.target.value)}
                 className="flex-1 px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-800 focus:bg-white focus:outline-none focus:border-emerald-700"
