@@ -39,7 +39,7 @@ interface VolunteerSectionProps {
 }
 
 export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare }) => {
-  const { addVolunteerRecord, volunteers } = useContent();
+  const { addVolunteerRecord, volunteers, getNextVolunteerId } = useContent();
   // 16 Core Areas of Action (Trust Pillars)
   const FOCUS_AREAS = [
     {
@@ -257,8 +257,13 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
     if (!fullName || !email || !phone || !agreedToCharter) return;
 
     setIsSubmitting(true);
-    const volId = `ACT-VOL-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/volunteer/verify/${volId}`, 160);
+    const volId = getNextVolunteerId();
+    let qr = '';
+    try {
+      qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/volunteer/verify/${volId}`, 160);
+    } catch {
+      qr = '';
+    }
 
     const selectedAreaLabels = selectedFocusAreas.map(id => {
       const found = FOCUS_AREAS.find(f => f.id === id);
@@ -756,7 +761,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                       </label>
                       <select
                         value={availability}
-                        onChange={(e) => setAvailability(e.target.value as any)}
+                        onChange={(e) => setAvailability(e.target.value as VolunteerRegistration['availability'])}
                         className="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-emerald-700"
                       >
                         <option value="Weekends Only">Weekends Only (Sat - Sun)</option>

@@ -34,7 +34,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
   targetCausePreselect,
   donationPreset
 }) => {
-  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord, donations, publicDonors } = useContent();
+  const { content, updateCampaign, isAdminLoggedIn, openAdminTab, addDonationRecord, donations, publicDonors, getNextDonationReceiptNo } = useContent();
   const campaigns = content.campaigns;
   const [recentDonors, setRecentDonors] = useState<DonorContribution[]>(INITIAL_RECENT_DONORS);
   const [currency, setCurrency] = useState<'BDT' | 'USD'>('BDT'); // 1 USD ~ 120 BDT
@@ -129,9 +129,14 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
 
     setIsSubmitting(true);
 
-    const receiptNo = `ACT-DON-${Date.now().toString().slice(-6)}`;
+    const receiptNo = getNextDonationReceiptNo();
     const donorDisplay = isAnonymous ? 'Anonymous Supporter' : (donorName.trim() || 'Generous Supporter');
-    const qrUrl = await generateQrDataUrl(`https://afzalcharitabletrust.org/receipt/${receiptNo}`, 160);
+    let qrUrl = '';
+    try {
+      qrUrl = await generateQrDataUrl(`https://afzalcharitabletrust.org/receipt/${receiptNo}`, 160);
+    } catch {
+      qrUrl = '';
+    }
 
     setTimeout(() => {
       // Update Campaign raised amount via CMS context

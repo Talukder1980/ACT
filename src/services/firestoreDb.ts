@@ -279,27 +279,89 @@ function buildDonationPayloads(d: DonationRecord) {
 // Public & Operational Database Writers
 // =========================================================================
 
-export async function saveVolunteerToFirestore(volunteer: VolunteerRegistration): Promise<void> {
-  const { volunteerId, payload } = buildVolunteerPayload(volunteer);
-  const path = `volunteers/${volunteerId}`;
-  try {
-    await setDoc(doc(db, 'volunteers', volunteerId), payload);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, path);
-  }
+function isPermissionDeniedError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = 'code' in err ? String((err as { code?: unknown }).code || '') : '';
+  const msg = 'message' in err ? String((err as { message?: unknown }).message || '') : '';
+  return code.includes('permission-denied') || msg.includes('Missing or insufficient permissions');
 }
 
-export async function saveMembershipToFirestore(member: MemberRecord): Promise<void> {
-  const { memberId, privatePayload, publicPayload } = buildMembershipPayloads(member);
-  const path = `memberships/${memberId}`;
-  try {
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'memberships', memberId), privatePayload);
-    batch.set(doc(db, 'public_members', memberId), publicPayload);
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+function bumpSequentialId(id: string, pattern: RegExp, offset: number): string | null {
+  const match = id.trim().match(pattern);
+  if (!match || !match[1]) return null;
+  const current = parseInt(match[1], 10);
+  if (!Number.isFinite(current)) return null;
+  const next = String(current + offset).padStart(4, '0');
+  const prefix = id.slice(0, id.length - match[1].length);
+  return `${prefix}${next}`;
+}
+
+export async function saveVolunteerToFirestore(volunteer: VolunteerRegistration): Promise<string> {
+  let currentVolunteer = volunteer;
+  const maxRetries = 10;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const { volunteerId, payload } = buildVolunteerPayload(currentVolunteer);
+    const path = `volunteers/${volunteerId}`;
+    try {
+      await setDoc(doc(db, 'volunteers', volunteerId), payload);
+      return volunteerId;
+    } catch (error) {
+      if (attempt < maxRetries && isPermissionDeniedError(error)) {
+        const nextId = bumpSequentialId(volunteerId, /^ACT-VOL-\d{4}-(\d+)$/i, 1);
+        if (nextId) {
+          currentVolunteer = { ...currentVolunteer, volunteerId: nextId };
+          continue;
+        }
+      }
+      handleFirestoreError(error, OperationType.CREATE, path);
+    }
   }
+  return currentVolunteer.volunteerId;
+}
+
+export async function saveMembershipToFirestore(
+  member: MemberRecord
+): Promise<{ memberId: string; certificateSerial: string }> {
+  let currentMember = member;
+  const maxRetries = 10;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const { memberId, privatePayload, publicPayload } = buildMembershipPayloads(currentMember);
+    const path = `memberships/${memberId}`;
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db, 'memberships', memberId), privatePayload);
+      batch.set(doc(db, 'public_members', memberId), publicPayload);
+      await batch.commit();
+      return {
+        memberId,
+        certificateSerial: String(privatePayload.certificateSerial),
+      };
+    } catch (error) {
+      if (attempt < maxRetries && isPermissionDeniedError(error)) {
+        const nextMemberId = bumpSequentialId(memberId, /^ACT-MEM-\d{4}-(\d+)$/i, 1);
+        const nextCert = bumpSequentialId(
+          currentMember.certificateSerial,
+          /^CERT-BD-ACT-(\d+)$/i,
+          1
+        );
+        if (nextMemberId && nextCert) {
+          currentMember = {
+            ...currentMember,
+            memberId: nextMemberId,
+            certificateSerial: nextCert,
+          };
+          continue;
+        }
+      }
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  }
+  return {
+    memberId: currentMember.memberId,
+    certificateSerial: currentMember.certificateSerial,
+  };
 }
 
 export async function saveDonationToFirestore(donation: DonationRecord): Promise<void> {
@@ -350,6 +412,28 @@ export async function verifyPublicMemberInFirestore(memberIdQuery: string): Prom
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
+}
+
+export async function findNextAvailableMemberSequence(
+  startFrom: number,
+  maxChecks = 25
+): Promise<number> {
+  let candidate = Math.max(1, Math.floor(startFrom));
+  for (let i = 0; i < maxChecks; i++) {
+    const padded = String(candidate).padStart(4, '0');
+    const candidateId = `ACT-MEM-2026-${padded}`;
+    try {
+      const snap = await getDoc(doc(db, 'public_members', candidateId));
+      if (!snap.exists()) {
+        return candidate;
+      }
+      candidate += 1;
+    } catch {
+      // Offline or transient Firestore error: return current sequential candidate
+      return candidate;
+    }
+  }
+  return candidate;
 }
 
 export function subscribePublicDonors(

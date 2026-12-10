@@ -14,7 +14,7 @@ import {
   Notice 
 } from '../types';
 
-export function escapeCsvCell(value: any): string {
+export function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
   const str = String(value);
   if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
@@ -23,7 +23,7 @@ export function escapeCsvCell(value: any): string {
   return str;
 }
 
-export function arrayToCsvRow(cells: any[]): string {
+export function arrayToCsvRow(cells: unknown[]): string {
   return cells.map(escapeCsvCell).join(',');
 }
 

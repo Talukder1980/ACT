@@ -24,7 +24,7 @@ interface MembershipSectionProps {
 }
 
 export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShare, onOpenQr: _onOpenQr }) => {
-  const { addMemberRecord, memberships } = useContent();
+  const { addMemberRecord, memberships, getNextMemberIds } = useContent();
   const [activeTab, setActiveTab] = useState<'register' | 'certificate' | 'verify'>('register');
   
   // Registration Form State
@@ -60,16 +60,25 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
     }
   }, [currentMember]);
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName || !formData.email || !formData.phone) return;
 
     setIsProcessing(true);
+    let memberId = 'ACT-MEM-2026-0001';
+    let certificateSerial = 'CERT-BD-ACT-0001';
+    try {
+      const nextIds = await getNextMemberIds();
+      memberId = nextIds.memberId;
+      certificateSerial = nextIds.certificateSerial;
+    } catch {
+      setIsProcessing(false);
+      return;
+    }
 
     setTimeout(() => {
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000);
       const newMember: MemberRecord = {
-        memberId: `ACT-MEM-2026-${randomSuffix}`,
+        memberId,
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
@@ -79,7 +88,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
         registrationDate: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
         validUntil: 'Lifetime Member',
         membershipFeeBDT: MEMBERSHIP_FEE_BDT,
-        certificateSerial: `CERT-BD-ACT-${Math.floor(100000 + Math.random() * 900000)}`,
+        certificateSerial,
         paymentMethod: formData.paymentMethod,
         status: 'Verified'
       };
@@ -627,14 +636,14 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                 Official Trust Member Verification
               </h3>
               <p className="text-xs text-stone-600 mt-1">
-                Enter any Member ID (e.g. ACT-MEM-2026-0101) or Certificate Serial to verify authenticity.
+                Enter any Member ID (e.g. ACT-MEM-2026-0001) or Certificate Serial to verify authenticity.
               </p>
             </div>
 
             <form onSubmit={handleVerifySearch} className="flex items-center gap-2 mb-6">
               <input
                 type="text"
-                placeholder="Enter Member ID or Name (e.g. ACT-MEM-2026-0101)"
+                placeholder="Enter Member ID or Name (e.g. ACT-MEM-2026-0001)"
                 value={verifyQuery}
                 onChange={(e) => setVerifyQuery(e.target.value)}
                 className="flex-1 px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-800 focus:bg-white focus:outline-none focus:border-emerald-700"

@@ -478,7 +478,7 @@ export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
                 <div className="grid grid-cols-2 gap-3 text-left text-[11px] bg-white p-3 rounded-xl border border-stone-200 max-w-md mx-auto">
                   <div>
                     <span className="text-stone-400 block text-[10px]">Receipt Serial:</span>
-                    <strong className="font-mono text-stone-900">ACT-TAX-2026-7841</strong>
+                    <strong className="font-mono text-stone-900">ACT-TAX-2026-0001</strong>
                   </div>
                   <div>
                     <span className="text-stone-400 block text-[10px]">Date of Contribution:</span>

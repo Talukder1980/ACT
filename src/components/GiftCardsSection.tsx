@@ -28,7 +28,7 @@ interface GiftCardsSectionProps {
 }
 
 export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare: _onOpenShare }) => {
-  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord, addDonationRecord, giftCards } = useContent();
+  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord, addDonationRecord, giftCards, getNextGiftCardIds } = useContent();
   const giftCardTiers = content.giftCards;
   // Selected Tier (default $25)
   const [selectedTier, setSelectedTier] = useState<GiftCardTier>(giftCardTiers[2] || GIFT_CARD_TIERS[2]);
@@ -82,14 +82,18 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare:
     setIsSubmitting(true);
     setDispatchStage('Securing philanthropic transaction token...');
 
-    const voucherCode = `ACT-GIFT-${selectedTier.amountUSD}-${Math.floor(10000 + Math.random() * 90000)}`;
-    const certificateNumber = `ACT-GIFT-CERT-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+    const { voucherCode, certificateNumber } = getNextGiftCardIds(selectedTier.amountUSD);
     const effectiveCause = selectedCauseOverride || selectedTier.charitableCause;
 
-    const qrUrl = await generateQrDataUrl(
-      `https://afzalcharitabletrust.org/gift-verify?voucher=${voucherCode}&cert=${certificateNumber}`,
-      180
-    );
+    let qrUrl = '';
+    try {
+      qrUrl = await generateQrDataUrl(
+        `https://afzalcharitabletrust.org/gift-verify?voucher=${voucherCode}&cert=${certificateNumber}`,
+        180
+      );
+    } catch {
+      qrUrl = '';
+    }
 
     // Multi-step animated dispatch simulation
     setTimeout(() => {

@@ -823,7 +823,7 @@ export const AdminModal: React.FC = () => {
                         <label className="block text-xs font-semibold text-stone-700 mb-1">Category</label>
                         <select
                           value={newPillar.category}
-                          onChange={(e) => setNewPillar({ ...newPillar, category: e.target.value as any })}
+                          onChange={(e) => setNewPillar({ ...newPillar, category: e.target.value as Pillar['category'] })}
                           className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900"
                         >
                           <option value="Education">Education</option>
@@ -982,7 +982,7 @@ export const AdminModal: React.FC = () => {
                               <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">Category</label>
                               <select
                                 value={pillar.category}
-                                onChange={(e) => updatePillar(pillar.id, { category: e.target.value as any })}
+                                onChange={(e) => updatePillar(pillar.id, { category: e.target.value as Pillar['category'] })}
                                 className="w-full px-3 py-1.5 bg-white border border-stone-300 rounded-lg text-xs"
                               >
                                 <option value="Education">Education</option>
@@ -1232,7 +1232,7 @@ export const AdminModal: React.FC = () => {
                         <label className="block text-xs font-semibold text-stone-700 mb-1">Urgency</label>
                         <select
                           value={newCampaign.urgency}
-                          onChange={(e) => setNewCampaign({ ...newCampaign, urgency: e.target.value as any })}
+                          onChange={(e) => setNewCampaign({ ...newCampaign, urgency: e.target.value as Campaign['urgency'] })}
                           className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs text-stone-900"
                         >
                           <option value="Critical">Critical</option>
@@ -2772,7 +2772,7 @@ export const AdminModal: React.FC = () => {
                         rows={4}
                         value={csvInputContent}
                         onChange={(e) => setCsvInputContent(e.target.value)}
-                        placeholder="Receipt No,Date,Donor Name,Donor Email,Donor Phone,Amount (BDT),Campaign / Cause,Payment Method,Status,Anonymous&#10;ACT-DON-9921,October 31, 2026,Rahim Uddin,rahim@example.com,+880 1711,5000,Cataract Surgery,bKash,Verified,No"
+                        placeholder="Receipt No,Date,Donor Name,Donor Email,Donor Phone,Amount (BDT),Campaign / Cause,Payment Method,Status,Anonymous&#10;ACT-DON-0001,October 31, 2026,Rahim Uddin,rahim@example.com,+880 1711,5000,Cataract Surgery,bKash,Verified,No"
                         className="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs font-mono text-stone-900 focus:bg-white"
                       />
                     </div>

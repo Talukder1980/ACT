@@ -27,7 +27,7 @@ interface OrphanageWidowsBuildingSectionProps {
 }
 
 export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSectionProps> = ({ onOpenShare }) => {
-  const { content, isAdminLoggedIn, openAdminTab, updateBuildingProject, addDonationRecord } = useContent();
+  const { content, isAdminLoggedIn, openAdminTab, updateBuildingProject, addDonationRecord, getNextBuildingCertNo } = useContent();
   const bp = content.buildingProject;
   const [currency, setCurrency] = useState<'BDT' | 'USD'>('BDT');
   const BDT_TO_USD = 120;
@@ -148,8 +148,13 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
     if (!finalAmountBDT || finalAmountBDT <= 0) return;
 
     setIsSubmitting(true);
-    const certNo = `ACT-BLD-CERT-${Math.floor(1000 + Math.random() * 9000)}`;
-    const qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/building-cert/${certNo}`, 170);
+    const certNo = getNextBuildingCertNo();
+    let qr = '';
+    try {
+      qr = await generateQrDataUrl(`https://afzalcharitabletrust.org/building-cert/${certNo}`, 170);
+    } catch {
+      qr = '';
+    }
 
     setTimeout(() => {
       const newRecord: BuildingGiftRecord = {

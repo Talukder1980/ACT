@@ -33,7 +33,15 @@ import {
   GIFT_CARD_TIERS, 
   GALLERY_PHOTOS 
 } from '../data/mockData';
-import { loadDatabase, saveDatabase, DatabaseState } from '../services/dataStore';
+import {
+  loadDatabase,
+  saveDatabase,
+  DatabaseState,
+  loadSequenceCounters,
+  saveSequenceCounters,
+  formatSequenceNumber,
+  extractMaxSequence,
+} from '../services/dataStore';
 import { 
   googleSignIn, 
   googleSignOut, 
@@ -63,6 +71,7 @@ import {
   saveVolunteerToFirestore,
   saveMembershipToFirestore,
   saveDonationToFirestore,
+  findNextAvailableMemberSequence,
   subscribePublicDonors,
   subscribeAdminVolunteers,
   subscribeAdminMemberships,
@@ -227,6 +236,11 @@ interface ContentContextType {
   addVolunteerRecord: (volunteer: VolunteerRegistration) => void;
   addGiftCardRecord: (card: PurchasedGiftCard) => void;
   addSubscriberRecord: (email: string, source?: string) => void;
+  getNextMemberIds: () => Promise<{ memberId: string; certificateSerial: string }>;
+  getNextDonationReceiptNo: () => string;
+  getNextBuildingCertNo: () => string;
+  getNextGiftCardIds: (amountUSD: number) => { voucherCode: string; certificateNumber: string };
+  getNextVolunteerId: () => string;
 
   // Cloud Firestore Database Engine
   authReady: boolean;
@@ -766,6 +780,94 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
     }));
   };
 
+  // Sequential ID & Certificate Number Generators (starting from 0001)
+  const getNextMemberIds = async (): Promise<{ memberId: string; certificateSerial: string }> => {
+    const counters = loadSequenceCounters();
+    const maxMemberSeq = extractMaxSequence(
+      mergedMemberships.map((m) => m.memberId),
+      /^ACT-MEM-\d{4}-(\d+)$/i
+    );
+    const maxCertSeq = extractMaxSequence(
+      mergedMemberships.map((m) => m.certificateSerial),
+      /^CERT-BD-ACT-(\d+)$/i
+    );
+    const candidateStart = Math.max(counters.member, maxMemberSeq, maxCertSeq) + 1;
+    const resolvedSeq = await findNextAvailableMemberSequence(candidateStart);
+    saveSequenceCounters({
+      ...loadSequenceCounters(),
+      member: resolvedSeq,
+    });
+    const suffix = formatSequenceNumber(resolvedSeq);
+    return {
+      memberId: `ACT-MEM-2026-${suffix}`,
+      certificateSerial: `CERT-BD-ACT-${suffix}`,
+    };
+  };
+
+  const getNextDonationReceiptNo = (): string => {
+    const counters = loadSequenceCounters();
+    const maxDonationSeq = extractMaxSequence(
+      mergedDonations.map((d) => d.receiptNo),
+      /^ACT-DON-(\d+)$/i
+    );
+    const nextSeq = Math.max(counters.donation, maxDonationSeq) + 1;
+    saveSequenceCounters({
+      ...counters,
+      donation: nextSeq,
+    });
+    return `ACT-DON-${formatSequenceNumber(nextSeq)}`;
+  };
+
+  const getNextBuildingCertNo = (): string => {
+    const counters = loadSequenceCounters();
+    const maxBuildingSeq = extractMaxSequence(
+      mergedDonations.map((d) => d.receiptNo),
+      /^ACT-BLD-CERT-(\d+)$/i
+    );
+    const nextSeq = Math.max(counters.buildingCert, maxBuildingSeq) + 1;
+    saveSequenceCounters({
+      ...counters,
+      buildingCert: nextSeq,
+    });
+    return `ACT-BLD-CERT-${formatSequenceNumber(nextSeq)}`;
+  };
+
+  const getNextGiftCardIds = (amountUSD: number): { voucherCode: string; certificateNumber: string } => {
+    const counters = loadSequenceCounters();
+    const maxCardSeq = extractMaxSequence(
+      dbState.giftCards.map((c) => c.certificateNumber),
+      /^ACT-GIFT-CERT-\d{4}-(\d+)$/i
+    );
+    const maxDonationGiftSeq = extractMaxSequence(
+      mergedDonations.map((d) => d.receiptNo),
+      /^ACT-GIFT-CERT-\d{4}-(\d+)$/i
+    );
+    const nextSeq = Math.max(counters.giftCard, maxCardSeq, maxDonationGiftSeq) + 1;
+    saveSequenceCounters({
+      ...counters,
+      giftCard: nextSeq,
+    });
+    const suffix = formatSequenceNumber(nextSeq);
+    return {
+      voucherCode: `ACT-GIFT-${amountUSD}-${suffix}`,
+      certificateNumber: `ACT-GIFT-CERT-2026-${suffix}`,
+    };
+  };
+
+  const getNextVolunteerId = (): string => {
+    const counters = loadSequenceCounters();
+    const maxVolSeq = extractMaxSequence(
+      mergedVolunteers.map((v) => v.volunteerId),
+      /^ACT-VOL-\d{4}-(\d+)$/i
+    );
+    const nextSeq = Math.max(counters.volunteer, maxVolSeq) + 1;
+    saveSequenceCounters({
+      ...counters,
+      volunteer: nextSeq,
+    });
+    return `ACT-VOL-2026-${formatSequenceNumber(nextSeq)}`;
+  };
+
   // Operational Database Mutators (persists to Cloud Firestore, local storage & Google Sheet if configured)
   const addDonationRecord = (donation: Omit<DonationRecord, 'id'>) => {
     const record: DonationRecord = {
@@ -804,9 +906,29 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       memberships: [member, ...prev.memberships]
     }));
 
-    saveMembershipToFirestore(member).catch((err) => {
-      setFirestoreError(err instanceof Error ? err.message : 'Failed to save membership to Cloud Firestore');
-    });
+    saveMembershipToFirestore(member)
+      .then((resolved) => {
+        if (resolved.memberId !== member.memberId || resolved.certificateSerial !== member.certificateSerial) {
+          setDbState(prev => ({
+            ...prev,
+            memberships: prev.memberships.map(m =>
+              m.memberId === member.memberId
+                ? { ...m, memberId: resolved.memberId, certificateSerial: resolved.certificateSerial }
+                : m
+            )
+          }));
+          const resolvedSeq = extractMaxSequence([resolved.memberId], /^ACT-MEM-\d{4}-(\d+)$/i);
+          if (resolvedSeq > 0) {
+            const c = loadSequenceCounters();
+            if (resolvedSeq > c.member) {
+              saveSequenceCounters({ ...c, member: resolvedSeq });
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        setFirestoreError(err instanceof Error ? err.message : 'Failed to save membership to Cloud Firestore');
+      });
 
     if (googleAccessToken && dbState.googleSheetConfig.spreadsheetId) {
       appendRowToGoogleSheet(googleAccessToken, dbState.googleSheetConfig.spreadsheetId, 'Lifetime_Memberships', [
@@ -835,9 +957,29 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       volunteers: [volunteerWithStatus, ...prev.volunteers]
     }));
 
-    saveVolunteerToFirestore(volunteerWithStatus).catch((err) => {
-      setFirestoreError(err instanceof Error ? err.message : 'Failed to save volunteer to Cloud Firestore');
-    });
+    saveVolunteerToFirestore(volunteerWithStatus)
+      .then((resolvedId) => {
+        if (resolvedId !== volunteerWithStatus.volunteerId) {
+          setDbState(prev => ({
+            ...prev,
+            volunteers: prev.volunteers.map(v =>
+              v.volunteerId === volunteerWithStatus.volunteerId
+                ? { ...v, volunteerId: resolvedId }
+                : v
+            )
+          }));
+          const resolvedSeq = extractMaxSequence([resolvedId], /^ACT-VOL-\d{4}-(\d+)$/i);
+          if (resolvedSeq > 0) {
+            const c = loadSequenceCounters();
+            if (resolvedSeq > c.volunteer) {
+              saveSequenceCounters({ ...c, volunteer: resolvedSeq });
+            }
+          }
+        }
+      })
+      .catch((err) => {
+        setFirestoreError(err instanceof Error ? err.message : 'Failed to save volunteer to Cloud Firestore');
+      });
 
     if (googleAccessToken && dbState.googleSheetConfig.spreadsheetId) {
       appendRowToGoogleSheet(googleAccessToken, dbState.googleSheetConfig.spreadsheetId, 'Volunteer_Corps', [
@@ -1052,7 +1194,7 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       if (tableName === 'donations') {
         const imported: DonationRecord[] = dataRows.map((r, i) => ({
           id: `don-csv-${Date.now()}-${i}`,
-          receiptNo: r[0] || `ACT-DON-${Date.now().toString().slice(-6)}`,
+          receiptNo: r[0] || getNextDonationReceiptNo(),
           date: r[1] || new Date().toLocaleDateString('en-US'),
           donorName: r[2] || 'Supporter',
           donorEmail: r[3] || undefined,
@@ -1068,21 +1210,36 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       }
 
       if (tableName === 'memberships') {
-        const imported: MemberRecord[] = dataRows.map((r, i) => ({
-          memberId: r[0] || `ACT-MEM-2026-${i + 100}`,
-          certificateSerial: r[1] || `CERT-BD-ACT-${Math.floor(100000 + Math.random() * 900000)}`,
-          fullName: r[2] || 'Member',
-          email: r[3] || 'member@example.com',
-          phone: r[4] || '+880 1711 000000',
-          district: r[5] || 'Dhaka',
-          occupation: r[6] || 'Professional',
-          bloodGroup: r[7] || 'B+',
-          membershipFeeBDT: parseInt(r[8] || '250', 10) || 250,
-          registrationDate: r[9] || new Date().toLocaleDateString('en-US'),
-          validUntil: 'Lifetime Member',
-          paymentMethod: r[11] || 'bKash',
-          status: (['Active', 'Pending', 'Verified'].includes(r[12]) ? (r[12] as 'Active' | 'Pending' | 'Verified') : 'Verified')
-        }));
+        const baseCounters = loadSequenceCounters();
+        let nextMemSeq = Math.max(
+          baseCounters.member,
+          extractMaxSequence(mergedMemberships.map((m) => m.memberId), /^ACT-MEM-\d{4}-(\d+)$/i),
+          extractMaxSequence(mergedMemberships.map((m) => m.certificateSerial), /^CERT-BD-ACT-(\d+)$/i)
+        );
+        const imported: MemberRecord[] = dataRows.map((r) => {
+          const hasExplicitMemberId = Boolean(r[0]?.trim());
+          const hasExplicitCertSerial = Boolean(r[1]?.trim());
+          if (!hasExplicitMemberId || !hasExplicitCertSerial) {
+            nextMemSeq += 1;
+          }
+          const suffix = formatSequenceNumber(Math.max(1, nextMemSeq));
+          return {
+            memberId: r[0] || `ACT-MEM-2026-${suffix}`,
+            certificateSerial: r[1] || `CERT-BD-ACT-${suffix}`,
+            fullName: r[2] || 'Member',
+            email: r[3] || 'member@example.com',
+            phone: r[4] || '+880 1711 000000',
+            district: r[5] || 'Dhaka',
+            occupation: r[6] || 'Professional',
+            bloodGroup: r[7] || 'B+',
+            membershipFeeBDT: parseInt(r[8] || '250', 10) || 250,
+            registrationDate: r[9] || new Date().toLocaleDateString('en-US'),
+            validUntil: 'Lifetime Member',
+            paymentMethod: r[11] || 'bKash',
+            status: (['Active', 'Pending', 'Verified'].includes(r[12]) ? (r[12] as 'Active' | 'Pending' | 'Verified') : 'Verified')
+          };
+        });
+        saveSequenceCounters({ ...baseCounters, member: nextMemSeq });
         setDbState(prev => ({ ...prev, memberships: [...imported, ...prev.memberships] }));
         return { success: true, count: imported.length, message: `Successfully imported ${imported.length} lifetime member records.` };
       }
@@ -1420,6 +1577,11 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
       addVolunteerRecord,
       addGiftCardRecord,
       addSubscriberRecord,
+      getNextMemberIds,
+      getNextDonationReceiptNo,
+      getNextBuildingCertNo,
+      getNextGiftCardIds,
+      getNextVolunteerId,
 
       // Cloud Firestore Database Engine
       authReady,
