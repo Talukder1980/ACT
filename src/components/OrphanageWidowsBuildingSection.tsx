@@ -4,14 +4,9 @@ import {
   Heart, 
   Building2, 
   CheckCircle2, 
-  Sparkles, 
   Printer, 
   Share2, 
   ShieldCheck, 
-  QrCode, 
-  DollarSign, 
-  Users, 
-  Flame, 
   Award,
   Layers,
   ArrowRight,
@@ -20,7 +15,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { BuildingGiftTier, BuildingGiftRecord } from '../types';
-import { TRUST_NAME, TRUST_MOTTO, TRUST_LOGO_SRC } from '../data/mockData';
+import { TRUST_NAME } from '../data/mockData';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { OfficialAuthorizationBlock } from './OfficialSealAndSign';
@@ -41,7 +36,6 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
   const targetBDT = bp.targetBDT;
   const raisedBDT = bp.raisedBDT;
   const totalBuildingDonors = bp.donorsCount;
-  const [bricksGifted, setBricksGifted] = useState<number>(24500);
 
   // Construction Stages
   const constructionPhases = [
@@ -114,50 +108,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
   ];
 
   // Initial Donor Wall of Honor
-  const [wallOfHonor, setWallOfHonor] = useState<BuildingGiftRecord[]>([
-    {
-      id: 'bg-1',
-      certificateNo: 'ACT-BLD-CERT-8841',
-      donorName: 'Dr. Tariqul Islam & Sabiha Islam',
-      donorEmail: 'tariqul@example.com',
-      amountBDT: 60000,
-      amountUSD: 500,
-      giftTierTitle: 'Resident Room Naming Plaque',
-      dedicationType: 'In Loving Memory of',
-      honoreeName: 'Late Alhaj Nurul Islam (Father)',
-      message: 'May this sanctuary be a continuous light and source of eternal mercy.',
-      date: 'March 24, 2026',
-      plaqueLocation: 'Widows Sanctuary Suite 204'
-    },
-    {
-      id: 'bg-2',
-      certificateNo: 'ACT-BLD-CERT-8819',
-      donorName: 'Rehana Akhter (London)',
-      donorEmail: 'rehana.uk@example.com',
-      amountBDT: 30000,
-      amountUSD: 250,
-      giftTierTitle: 'Solar Clean Water & Sanitization Unit',
-      dedicationType: 'Sadaqah Jariyah for',
-      honoreeName: 'The Departed Elders of the Akhter Family',
-      message: 'Praying for peace and shelter for every orphan in Bangladesh.',
-      date: 'March 18, 2026',
-      plaqueLocation: 'Ground Floor Pure Water Filtration Plant'
-    },
-    {
-      id: 'bg-3',
-      certificateNo: 'ACT-BLD-CERT-8790',
-      donorName: 'Kazi Moinuddin Ahmed',
-      donorEmail: 'kazi.moin@example.com',
-      amountBDT: 12000,
-      amountUSD: 100,
-      giftTierTitle: 'Orphan Tech Study Station',
-      dedicationType: 'Celebration of',
-      honoreeName: 'Birth of Granddaughter Sophia',
-      message: 'Sharing our joy by gifting education to children without parents.',
-      date: 'March 05, 2026',
-      plaqueLocation: 'Orphan Study Library Desk 12'
-    }
-  ]);
+  const [wallOfHonor, setWallOfHonor] = useState<BuildingGiftRecord[]>([]);
 
   // Modal State
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
@@ -233,10 +184,6 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
         isAnonymous,
         date: newRecord.date
       });
-      const addedBricks = selectedTier.brickCount ?? 0;
-      if (addedBricks > 0) {
-        setBricksGifted(prev => prev + addedBricks);
-      }
       setWallOfHonor(prev => [newRecord, ...prev]);
       setCertQrUrl(qr);
       setIssuedCertificate(newRecord);
@@ -549,48 +496,54 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredWall.map((record) => (
-              <div 
-                key={record.id}
-                className="p-4 bg-[#FAF9F5] rounded-2xl border border-stone-200 space-y-2 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 pb-1 border-b border-stone-200/60">
-                    <span className="text-emerald-950 font-bold">{record.certificateNo}</span>
-                    <span>{record.date}</span>
-                  </div>
-
-                  <div className="pt-2">
-                    <span className="text-[10px] uppercase font-bold text-amber-800 tracking-wider block">
-                      {record.dedicationType}
-                    </span>
-                    <h5 className="font-serif font-bold text-base text-stone-900 leading-snug">
-                      {record.honoreeName}
-                    </h5>
-                    <div className="text-xs text-stone-600 mt-1">
-                      Gifted by: <strong>{record.donorName}</strong>
+          {filteredWall.length === 0 ? (
+            <div className="p-6 text-center text-xs text-stone-500 bg-[#FAF9F5] rounded-2xl border border-dashed border-stone-200">
+              No building dedications recorded yet. Be the first benefactor on the Sanctuary Wall of Honor.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredWall.map((record) => (
+                <div 
+                  key={record.id}
+                  className="p-4 bg-[#FAF9F5] rounded-2xl border border-stone-200 space-y-2 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 pb-1 border-b border-stone-200/60">
+                      <span className="text-emerald-950 font-bold">{record.certificateNo}</span>
+                      <span>{record.date}</span>
                     </div>
+
+                    <div className="pt-2">
+                      <span className="text-[10px] uppercase font-bold text-amber-800 tracking-wider block">
+                        {record.dedicationType}
+                      </span>
+                      <h5 className="font-serif font-bold text-base text-stone-900 leading-snug">
+                        {record.honoreeName}
+                      </h5>
+                      <div className="text-xs text-stone-600 mt-1">
+                        Gifted by: <strong>{record.donorName}</strong>
+                      </div>
+                    </div>
+
+                    {record.message && (
+                      <p className="text-[11px] text-stone-600 italic bg-white p-2 rounded-lg border border-stone-200 mt-2">
+                        "{record.message}"
+                      </p>
+                    )}
                   </div>
 
-                  {record.message && (
-                    <p className="text-[11px] text-stone-600 italic bg-white p-2 rounded-lg border border-stone-200 mt-2">
-                      "{record.message}"
-                    </p>
-                  )}
+                  <div className="pt-2 border-t border-stone-200 flex items-center justify-between text-xs">
+                    <span className="text-[11px] text-stone-500 font-medium truncate max-w-[150px]">
+                      {record.giftTierTitle}
+                    </span>
+                    <strong className="text-emerald-950 font-serif tabular-nums">
+                      {formatMoney(record.amountBDT)}
+                    </strong>
+                  </div>
                 </div>
-
-                <div className="pt-2 border-t border-stone-200 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-stone-500 font-medium truncate max-w-[150px]">
-                    {record.giftTierTitle}
-                  </span>
-                  <strong className="text-emerald-950 font-serif tabular-nums">
-                    {formatMoney(record.amountBDT)}
-                  </strong>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>

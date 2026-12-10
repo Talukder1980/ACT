@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, FileText, X, Printer, Lock, Scale, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
-import { TRUST_NAME, TRUST_MOTTO } from '../data/mockData';
+import { ShieldCheck, X, Printer, Lock, Scale, AlertTriangle } from 'lucide-react';
+import { TRUST_NAME } from '../data/mockData';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
 
@@ -19,7 +19,6 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   const [activeTab, setActiveTab] = useState<'privacy' | 'terms'>(initialTab);
   const regNo = content.general.trustDeedReg || content.general.regNumber || 'ACT-08';
   const hqAddr = content.general.hqAddress || content.general.address || 'Chalkshutrapur, Bogura Sadar, Bogura-5800, Bangladesh';
-  const trustName = content.general.trustName || TRUST_NAME;
 
   useEffect(() => {
     if (isOpen) {

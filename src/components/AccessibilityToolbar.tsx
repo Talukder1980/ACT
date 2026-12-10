@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Type, Wifi, Check } from 'lucide-react';
+import { Eye, Type, Wifi } from 'lucide-react';
 
 interface AccessibilityProps {
   highContrast: boolean;

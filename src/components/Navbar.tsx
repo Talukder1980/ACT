@@ -15,9 +15,6 @@ import {
   Bell,
   Camera,
   ShieldCheck,
-  Phone,
-  Lock,
-  Scale,
   Receipt
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
@@ -112,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           label: 'Volunteer Corps Enlistment',
           href: '#volunteer',
           icon: HeartHandshake,
-          description: 'Join 1,420+ volunteers across 64 districts in Bangladesh with verified pass.'
+          description: 'Join the volunteer corps across 64 districts in Bangladesh with verified pass.'
         },
         {
           id: 'notices',

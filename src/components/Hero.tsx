@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Heart, QrCode, ArrowDown, ShieldCheck, Users, Sparkles, CheckCircle2, Edit3 } from 'lucide-react';
+import { Award, Heart, QrCode, ShieldCheck, CheckCircle2, Edit3 } from 'lucide-react';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
@@ -16,7 +16,7 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenDonate,
   onOpenQr
 }) => {
-  const { content, isAdminLoggedIn, openAdminTab } = useContent();
+  const { content, isAdminLoggedIn, openAdminTab, volunteers } = useContent();
   const [heroQrUrl, setHeroQrUrl] = useState<string>('');
 
   useEffect(() => {
@@ -120,7 +120,9 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="text-xs text-stone-600">Relief Hampers</div>
               </div>
               <div>
-                <div className="text-xl sm:text-2xl font-serif font-bold text-stone-900 tabular-nums">1,500+</div>
+                <div className="text-xl sm:text-2xl font-serif font-bold text-stone-900 tabular-nums">
+                  {volunteers.length.toLocaleString()}
+                </div>
                 <div className="text-xs text-stone-600">Volunteers Nationwide</div>
               </div>
             </div>

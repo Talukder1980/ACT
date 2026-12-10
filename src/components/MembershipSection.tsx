@@ -4,14 +4,9 @@ import {
   CheckCircle2, 
   ShieldCheck, 
   Printer, 
-  Download, 
   Share2, 
-  Search, 
-  Sparkles,
-  CreditCard,
-  QrCode,
-  AlertCircle,
-  ExternalLink
+  CreditCard, 
+  AlertCircle
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { generateQrDataUrl } from '../utils/qrGenerator';
@@ -28,7 +23,7 @@ interface MembershipSectionProps {
   onOpenQr: () => void;
 }
 
-export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShare, onOpenQr }) => {
+export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShare, onOpenQr: _onOpenQr }) => {
   const { addMemberRecord, memberships } = useContent();
   const [activeTab, setActiveTab] = useState<'register' | 'certificate' | 'verify'>('register');
   
@@ -52,39 +47,8 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
   const [verifyResult, setVerifyResult] = useState<MemberRecord | null | 'not_found'>(null);
   const [isVerifyingRemote, setIsVerifyingRemote] = useState(false);
 
-  // Pre-seeded verified member list for lookup testing
-  const [membersRegistry, setMembersRegistry] = useState<MemberRecord[]>([
-    {
-      memberId: 'ACT-MEM-2026-0101',
-      fullName: 'Tahmina Begum',
-      email: 'tahmina.begum@example.com',
-      phone: '+880 1711 234567',
-      district: 'Habiganj, Sylhet',
-      occupation: 'School Educator',
-      bloodGroup: 'A+',
-      registrationDate: 'January 14, 2026',
-      validUntil: 'Lifetime Member',
-      membershipFeeBDT: 250,
-      certificateSerial: 'CERT-BD-ACT-89211',
-      paymentMethod: 'bKash',
-      status: 'Verified'
-    },
-    {
-      memberId: 'ACT-MEM-2026-0245',
-      fullName: 'Kamrul Hasan',
-      email: 'kamrul.hasan@example.com',
-      phone: '+880 1819 987654',
-      district: 'Dhaka',
-      occupation: 'Software Engineer',
-      bloodGroup: 'O+',
-      registrationDate: 'February 03, 2026',
-      validUntil: 'Lifetime Member',
-      membershipFeeBDT: 250,
-      certificateSerial: 'CERT-BD-ACT-91042',
-      paymentMethod: 'Nagad',
-      status: 'Verified'
-    }
-  ]);
+  // Verified member list populated from registrations & Cloud Firestore
+  const [membersRegistry, setMembersRegistry] = useState<MemberRecord[]>([]);
 
   const certificateRef = useRef<HTMLDivElement>(null);
 

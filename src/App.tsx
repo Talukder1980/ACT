@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ContentProvider } from './context/ContentContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';

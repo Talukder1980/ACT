@@ -3,13 +3,8 @@ import {
   MessageCircle, 
   Send, 
   X, 
-  Sparkles, 
-  Phone, 
   Check, 
   ExternalLink,
-  Award,
-  Heart,
-  HelpCircle,
   Clock
 } from 'lucide-react';
 import { TrustLogo } from './TrustLogo';

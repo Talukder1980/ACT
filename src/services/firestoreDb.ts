@@ -326,7 +326,10 @@ export async function verifyPublicMemberInFirestore(memberIdQuery: string): Prom
   }
   const path = `public_members/${cleanId}`;
   try {
-    const snap = await getDoc(doc(db, 'public_members', cleanId));
+    let snap = await getDoc(doc(db, 'public_members', cleanId));
+    if (!snap.exists() && cleanId !== cleanId.toUpperCase()) {
+      snap = await getDoc(doc(db, 'public_members', cleanId.toUpperCase()));
+    }
     if (!snap.exists()) return null;
     const data = snap.data();
     return {

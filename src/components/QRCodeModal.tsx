@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { QrCode, Download, Printer, Check, Copy, ExternalLink, ShieldCheck } from 'lucide-react';
+import { Download, Printer, Check, Copy, ShieldCheck } from 'lucide-react';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 

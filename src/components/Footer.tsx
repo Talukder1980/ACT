@@ -1,21 +1,16 @@
 import React, { useState } from 'react';
 import { 
-  Heart, 
-  Award, 
   QrCode, 
   MapPin, 
   Mail, 
   Phone, 
-  Globe, 
   ShieldCheck, 
-  ExternalLink,
   MessageCircle,
   Facebook,
   Twitter,
   Linkedin,
   Lock,
-  Scale,
-  FileText
+  Scale
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { TrustLogo } from './TrustLogo';
@@ -30,8 +25,8 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenQr,
-  onOpenMembership,
-  onOpenDonate,
+  onOpenMembership: _onOpenMembership,
+  onOpenDonate: _onOpenDonate,
   onOpenShare,
 }) => {
   const { content, isAdminLoggedIn, setIsAdminPanelOpen, setIsLoginModalOpen } = useContent();

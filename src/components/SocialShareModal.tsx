@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share2, Check, Copy, MessageCircle, Facebook, Twitter, Linkedin, ExternalLink } from 'lucide-react';
+import { Share2, Check, Copy, MessageCircle, Facebook, Twitter, Linkedin } from 'lucide-react';
 
 interface SocialShareModalProps {
   isOpen: boolean;

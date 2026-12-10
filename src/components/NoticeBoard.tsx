@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { FileText, Bell, Search, Printer, Share2, Download, ArrowRight, X, AlertTriangle, Edit3 } from 'lucide-react';
-import { INITIAL_NOTICES, TRUST_NAME } from '../data/mockData';
+import { Bell, Search, Printer, Share2, ArrowRight, AlertTriangle, Edit3 } from 'lucide-react';
+import { TRUST_NAME } from '../data/mockData';
 import { Notice } from '../types';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';

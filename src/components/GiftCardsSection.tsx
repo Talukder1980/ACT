@@ -1,30 +1,18 @@
 import React, { useState } from 'react';
 import { 
   Gift, 
-  Sparkles, 
   Send, 
   Printer, 
   CheckCircle2, 
-  CreditCard, 
-  Share2, 
-  QrCode, 
   ShieldCheck, 
   Mail, 
   Heart,
   ArrowRight,
-  Eye,
   RefreshCw,
   Copy,
   Check,
-  Calendar,
-  User,
   FileText,
-  Layers,
-  Tag,
-  ChevronRight,
-  DollarSign,
   Award,
-  Globe,
   Lock
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -39,16 +27,8 @@ interface GiftCardsSectionProps {
   onOpenShare: (title: string, text: string) => void;
 }
 
-// Sample recent gift card dedications for social proof & inspiration
-const RECENT_COMMUNITY_GIFTS = [
-  { id: 'rc-1', tier: '$25 Scholar Patron', cause: 'Rural Girls STEM Labs', purchaser: 'Amina K. (London)', recipient: 'Sumaiya Akter', time: '18 mins ago' },
-  { id: 'rc-2', tier: '$50 Medical Lifeline', cause: 'Cataract Eye Surgeries', purchaser: 'Dr. Rafiqul & Farzana (Dhaka)', recipient: 'In Memory of Late Parents', time: '1 hour ago' },
-  { id: 'rc-3', tier: '$100 Community Transformer', cause: 'Vocational Sewing Kits', purchaser: 'Tanvir Hossain (Toronto)', recipient: 'Fatema Khatun', time: '3 hours ago' },
-  { id: 'rc-4', tier: '$15 NutriCare Guardian', cause: 'Emergency Food Hamper', purchaser: 'Nabila & Friends (Sydney)', recipient: 'Riverbank Erosion Families', time: '5 hours ago' }
-];
-
-export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare }) => {
-  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord, addDonationRecord } = useContent();
+export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare: _onOpenShare }) => {
+  const { content, isAdminLoggedIn, openAdminTab, addGiftCardRecord, addDonationRecord, giftCards } = useContent();
   const giftCardTiers = content.giftCards;
   // Selected Tier (default $25)
   const [selectedTier, setSelectedTier] = useState<GiftCardTier>(giftCardTiers[2] || GIFT_CARD_TIERS[2]);
@@ -387,22 +367,28 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare 
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {RECENT_COMMUNITY_GIFTS.map(gift => (
-              <div key={gift.id} className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-950">{gift.tier}</span>
-                  <span className="text-[10px] text-stone-400">{gift.time}</span>
+          {giftCards.length === 0 ? (
+            <div className="p-5 text-center text-xs text-stone-500 bg-stone-50 rounded-2xl border border-dashed border-stone-200">
+              No gift card dedications issued yet. Select a tier above to send the first charitable gift certificate.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {giftCards.slice(0, 4).map(gift => (
+                <div key={gift.cardId} className="p-3.5 bg-stone-50 rounded-2xl border border-stone-200/80 text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-emerald-950">${gift.amountUSD} {gift.tierName}</span>
+                    <span className="text-[10px] text-stone-400">{gift.datePurchased}</span>
+                  </div>
+                  <div className="text-stone-700 font-medium truncate">
+                    Cause: <em>{gift.charitableCause}</em>
+                  </div>
+                  <div className="text-[11px] text-stone-500 truncate">
+                    By {gift.purchaserName} → {gift.recipientName}
+                  </div>
                 </div>
-                <div className="text-stone-700 font-medium truncate">
-                  Cause: <em>{gift.cause}</em>
-                </div>
-                <div className="text-[11px] text-stone-500 truncate">
-                  By {gift.purchaser} → {gift.recipient}
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-600 bg-amber-50/60 p-4 rounded-2xl border border-amber-200">
             <div className="flex items-center gap-2">

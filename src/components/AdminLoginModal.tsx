@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, ShieldCheck, Key, AlertCircle, ArrowRight, X } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
-import { TrustLogo } from './TrustLogo';
 
 export const AdminLoginModal: React.FC = () => {
   const { content, isLoginModalOpen, setIsLoginModalOpen, loginAdmin, setIsAdminPanelOpen } = useContent();

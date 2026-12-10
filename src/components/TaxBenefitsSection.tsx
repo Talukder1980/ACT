@@ -5,17 +5,11 @@ import {
   Calculator, 
   Award, 
   FileCheck, 
-  ExternalLink, 
   CheckCircle2, 
   Printer, 
-  Share2, 
-  HelpCircle, 
   ArrowRight,
-  TrendingUp,
-  Download,
   Percent,
   Building2,
-  Lock,
   Edit3
 } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
@@ -29,7 +23,7 @@ interface TaxBenefitsSectionProps {
 
 export const TaxBenefitsSection: React.FC<TaxBenefitsSectionProps> = ({
   onOpenDonate,
-  onOpenShare
+  onOpenShare: _onOpenShare
 }) => {
   // Calculator State
   const [calcDonationAmount, setCalcDonationAmount] = useState<number>(25000);

@@ -137,7 +137,7 @@ export const TRUST_PILLARS: Pillar[] = [
     category: 'Empowerment',
     summary: 'Mobilizing a dynamic youth volunteer corps for emergency response and grassroots civic drives.',
     description: 'A nationwide brigade of trained volunteer leaders who mobilize within hours of cyclones or floods, organize blood donation drives, and spearhead weekend education camps in informal settlements.',
-    impactMetrics: '1,500+ Active Registered Volunteers Nationwide',
+    impactMetrics: 'Nationwide Volunteer Enlistment Open Across 64 Districts',
     iconName: 'HandHeart'
   },
   {
@@ -250,8 +250,8 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     category: 'Poverty & Disaster Relief',
     description: 'Installing 25 solar-powered clean water plants and rebuilding storm-damaged homes for riverbank erosion families in northern Bangladesh.',
     targetBDT: 1500000,
-    raisedBDT: 1125000,
-    donorsCount: 384,
+    raisedBDT: 0,
+    donorsCount: 0,
     image: IMAGES.projectWinterPovertyAid,
     beneficiaries: '3,500 Families',
     urgency: 'Critical'
@@ -262,8 +262,8 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     category: 'Education & Innovation',
     description: 'Supplying 60 refurbished laptops, high-speed satellite connectivity, and mentor fellowships to 4 girls schools in underprivileged rural upazilas.',
     targetBDT: 850000,
-    raisedBDT: 620000,
-    donorsCount: 219,
+    raisedBDT: 0,
+    donorsCount: 0,
     image: IMAGES.heroCommunityEmpowerment,
     beneficiaries: '1,200 High School Students',
     urgency: 'Ongoing'
@@ -274,8 +274,8 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     category: 'Medical Assistance',
     description: 'Restoring sight for 300 destitute elderly grandmothers and grandfathers living in isolated char islands who cannot afford private surgical treatment.',
     targetBDT: 1200000,
-    raisedBDT: 980000,
-    donorsCount: 312,
+    raisedBDT: 0,
+    donorsCount: 0,
     image: IMAGES.projectMedicalRelief,
     beneficiaries: '300 Elderly Patients',
     urgency: 'High'
@@ -286,21 +286,22 @@ export const INITIAL_CAMPAIGNS: Campaign[] = [
     category: 'Empowerment & Inclusion',
     description: 'Providing seed capital, sewing tools, and marketing support to 50 third-gender and disabled entrepreneurs to launch sustainable home businesses.',
     targetBDT: 750000,
-    raisedBDT: 580000,
-    donorsCount: 178,
+    raisedBDT: 0,
+    donorsCount: 0,
     image: IMAGES.projectVocationalSkills,
     beneficiaries: '50 Micro-Enterprises',
     urgency: 'Ongoing'
   }
 ];
 
-export const INITIAL_RECENT_DONORS = [
-  { id: 'don-1', name: 'Dr. Rafiqul Islam & Family', amountBDT: 25000, campaignTitle: 'Free Cataract Surgeries', timeAgo: '12 mins ago' },
-  { id: 'don-2', name: 'Ayesha Siddiqua', amountBDT: 5000, campaignTitle: 'Rural Girls STEM Classrooms', timeAgo: '45 mins ago' },
-  { id: 'don-3', name: 'Anonymous Supporter (London)', amountBDT: 15000, campaignTitle: 'Emergency Flood Rehabilitation', timeAgo: '2 hours ago', isAnonymous: true },
-  { id: 'don-4', name: 'Engr. Tanvir Ahmed', amountBDT: 10000, campaignTitle: 'Third-Gender Micro-Enterprise Grants', timeAgo: '4 hours ago' },
-  { id: 'don-5', name: 'Shamsul Alam Chowdhury', amountBDT: 50000, campaignTitle: 'Emergency Flood Rehabilitation', timeAgo: 'Yesterday' }
-];
+export const INITIAL_RECENT_DONORS: Array<{
+  id: string;
+  name: string;
+  amountBDT: number;
+  campaignTitle: string;
+  timeAgo: string;
+  isAnonymous?: boolean;
+}> = [];
 
 export const GIFT_CARD_TIERS: GiftCardTier[] = [
   {

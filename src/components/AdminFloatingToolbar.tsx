@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Edit3, Settings, LogOut, X } from 'lucide-react';
+import { Edit3, LogOut, X } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 
 export const AdminFloatingToolbar: React.FC = () => {

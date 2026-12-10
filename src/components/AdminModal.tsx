@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { 
   X, 
-  Save, 
   RotateCcw, 
   Download, 
   Upload, 
@@ -22,25 +21,20 @@ import {
   Scale,
   Camera,
   Layers,
-  HelpCircle,
   Eye,
   Info,
   Database,
   Table,
-  Cloud,
   FileSpreadsheet,
   RefreshCw,
   FileDown,
   FileUp,
-  Mail,
   UserCheck,
-  CheckCircle2,
   Search,
   Users
 } from 'lucide-react';
 import { useContent, CsvTableType } from '../context/ContentContext';
-import { Pillar, Campaign, Notice, GiftCardTier, GalleryPhoto } from '../types';
-import { TrustLogo } from './TrustLogo';
+import { Pillar, Campaign, Notice, GalleryPhoto } from '../types';
 import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';
 
 export const AdminModal: React.FC = () => {
@@ -49,24 +43,24 @@ export const AdminModal: React.FC = () => {
     updateGeneral,
     updateHero,
     updateMissionVision,
-    updatePillars,
+    updatePillars: _updatePillars,
     updatePillar,
     addPillar,
     deletePillar,
     updateBuildingProject,
-    updateCampaigns,
+    updateCampaigns: _updateCampaigns,
     updateCampaign,
     addCampaign,
     deleteCampaign,
-    updateNotices,
+    updateNotices: _updateNotices,
     updateNotice,
     addNotice,
     deleteNotice,
-    updateGiftCards,
+    updateGiftCards: _updateGiftCards,
     updateGiftCard,
     updateTaxBenefits,
-    updateGallery,
-    updateGalleryPhoto,
+    updateGallery: _updateGallery,
+    updateGalleryPhoto: _updateGalleryPhoto,
     addGalleryPhoto,
     deleteGalleryPhoto,
     exportContentJson,
@@ -118,7 +112,7 @@ export const AdminModal: React.FC = () => {
   const [dbCollectionTab, setDbCollectionTab] = useState<'donations' | 'memberships' | 'volunteers'>('donations');
   const [dbSearchQuery, setDbSearchQuery] = useState('');
   const [confirmDbDeleteKey, setConfirmDbDeleteKey] = useState<string | null>(null);
-  const [customSheetTitle, setCustomSheetTitle] = useState('Afzal Charitable Trust - Master Database 2026');
+  const [customSheetTitle] = useState('Afzal Charitable Trust - Master Database 2026');
   const [manualSheetId, setManualSheetId] = useState('');
   const [selectedCsvType, setSelectedCsvType] = useState<CsvTableType>('donations');
   const [csvInputContent, setCsvInputContent] = useState('');
@@ -146,8 +140,8 @@ export const AdminModal: React.FC = () => {
     category: 'Relief Drive',
     description: '',
     targetBDT: 1000000,
-    raisedBDT: 250000,
-    donorsCount: 45,
+    raisedBDT: 0,
+    donorsCount: 0,
     image: IMAGES.projectWinterPovertyAid,
     beneficiaries: '500 Families',
     urgency: 'High'
@@ -1285,7 +1279,7 @@ export const AdminModal: React.FC = () => {
                 {/* Campaigns List */}
                 <div className="space-y-3">
                   {content.campaigns.map((camp) => {
-                    const percent = Math.min(100, Math.round((camp.raisedBDT / camp.targetBDT) * 100));
+                    const percent = camp.targetBDT > 0 ? Math.min(100, Math.round((camp.raisedBDT / camp.targetBDT) * 100)) : 0;
                     return (
                       <div key={camp.id} className="bg-white p-4 rounded-2xl border border-stone-200 shadow-2xs space-y-3">
                         <div className="flex items-center justify-between">

@@ -45,11 +45,11 @@ export const ImpactCounter: React.FC<ImpactCounterProps> = ({
   // Medical diagnostic / doctor treatment = ~৳1,200
   // Child education month / stationery = ~৳800
   // Solar clean water = ~2.5 Liters per ৳1 (filtration + deep tube well yield)
-  const familiesHelped = Math.max(1, Math.floor(activeAmount / 1800));
-  const livesTouched = Math.max(1, Math.floor(activeAmount / 400));
-  const medicalScreenings = Math.max(1, Math.floor(activeAmount / 1200));
-  const educationMonths = Math.max(1, Math.floor(activeAmount / 800));
-  const waterLiters = Math.max(50, Math.floor(activeAmount * 2.5));
+  const familiesHelped = activeAmount > 0 ? Math.floor(activeAmount / 1800) : 0;
+  const livesTouched = activeAmount > 0 ? Math.floor(activeAmount / 400) : 0;
+  const medicalScreenings = activeAmount > 0 ? Math.floor(activeAmount / 1200) : 0;
+  const educationMonths = activeAmount > 0 ? Math.floor(activeAmount / 800) : 0;
+  const waterLiters = activeAmount > 0 ? Math.floor(activeAmount * 2.5) : 0;
 
   const quickPresetsBDT = [1000, 2500, 5000, 10000, 25000, 50000];
 

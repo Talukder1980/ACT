@@ -1,20 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Heart, 
-  TrendingUp, 
-  Users, 
-  CheckCircle2, 
   Share2, 
-  CreditCard, 
   Printer, 
   Sparkles,
-  QrCode,
-  DollarSign,
   ShieldCheck,
   Edit3
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { INITIAL_CAMPAIGNS, INITIAL_RECENT_DONORS } from '../data/mockData';
+import { INITIAL_RECENT_DONORS } from '../data/mockData';
 import { Campaign, DonorContribution } from '../types';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
@@ -36,7 +30,7 @@ interface DonationTrackerProps {
 
 export const DonationTracker: React.FC<DonationTrackerProps> = ({ 
   onOpenShare, 
-  onOpenQr,
+  onOpenQr: _onOpenQr,
   targetCausePreselect,
   donationPreset
 }) => {
@@ -410,27 +404,33 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
             <span className="text-xs text-stone-500">Live verified ledger</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {displayedRecentDonors.map((donor) => (
-              <div 
-                key={donor.id}
-                className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 flex items-center justify-between text-xs"
-              >
-                <div>
-                  <strong className="text-stone-900 block truncate max-w-[170px]">{donor.name}</strong>
-                  <span className="text-[11px] text-stone-500 block truncate max-w-[170px]">
-                    {donor.campaignTitle}
-                  </span>
+          {displayedRecentDonors.length === 0 ? (
+            <div className="p-6 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-dashed border-stone-200">
+              No donations recorded yet. Select a drive above to make the first contribution.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {displayedRecentDonors.map((donor) => (
+                <div 
+                  key={donor.id}
+                  className="p-3 bg-stone-50 rounded-xl border border-stone-200/80 flex items-center justify-between text-xs"
+                >
+                  <div>
+                    <strong className="text-stone-900 block truncate max-w-[170px]">{donor.name}</strong>
+                    <span className="text-[11px] text-stone-500 block truncate max-w-[170px]">
+                      {donor.campaignTitle}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-serif font-bold text-emerald-900 block tabular-nums">
+                      {formatAmount(donor.amountBDT)}
+                    </span>
+                    <span className="text-[10px] text-stone-400 font-mono">{donor.timeAgo}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-serif font-bold text-emerald-900 block tabular-nums">
-                    {formatAmount(donor.amountBDT)}
-                  </span>
-                  <span className="text-[10px] text-stone-400 font-mono">{donor.timeAgo}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>

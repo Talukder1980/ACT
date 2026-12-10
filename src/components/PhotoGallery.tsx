@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Camera, MapPin, Calendar, Users, Share2, Maximize2, X, ArrowUpRight, Edit3 } from 'lucide-react';
-import { GALLERY_PHOTOS } from '../data/mockData';
 import { GalleryPhoto } from '../types';
 import { useContent } from '../context/ContentContext';
 import { IMAGES, resolveAssetUrl, applyImageFallback } from '../assets/images';

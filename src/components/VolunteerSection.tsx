@@ -4,16 +4,9 @@ import {
   HeartHandshake, 
   CheckCircle2, 
   Award, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Briefcase, 
-  Calendar, 
   ShieldCheck, 
-  Sparkles, 
   Printer, 
   Share2, 
-  ArrowRight,
   GraduationCap,
   HeartPulse,
   HandCoins,
@@ -28,19 +21,15 @@ import {
   HandHeart,
   Compass,
   TrendingUp,
-  Clock,
-  BookOpen,
   QrCode,
   Maximize2,
-  CheckSquare,
-  Square,
   Music,
   Trophy,
   Scale
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { VolunteerRegistration } from '../types';
-import { TRUST_NAME, TRUST_MOTTO, bangladeshDistricts } from '../data/mockData';
+import { TRUST_NAME, bangladeshDistricts } from '../data/mockData';
 import { generateQrDataUrl } from '../utils/qrGenerator';
 import { TrustLogo } from './TrustLogo';
 import { useContent } from '../context/ContentContext';
@@ -250,42 +239,8 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
       .then(url => setSignupQrUrl(url));
   }, []);
 
-  // Sample recent volunteers on the corps roll
-  const [recentCorps, setRecentCorps] = useState<VolunteerRegistration[]>([
-    {
-      volunteerId: 'ACT-VOL-2026-1042',
-      fullName: 'Dr. Nusrat Jahan Chowdhury',
-      email: 'nusrat@med.ac.bd',
-      phone: '01712-XXXXXX',
-      district: 'Sylhet',
-      primaryExpertise: 'Physician / Doctor (MBBS / Specialist)',
-      selectedFocusAreas: ['Free Medical Camps & Clinical Care', 'Disaster Relief & Flood Rescue'],
-      availability: 'Emergency / Rapid Deployment',
-      joinedDate: 'March 2026'
-    },
-    {
-      volunteerId: 'ACT-VOL-2026-1039',
-      fullName: 'Kazi Farhan Tanvir',
-      email: 'farhan.t@eng.buet.ac.bd',
-      phone: '01819-XXXXXX',
-      district: 'Dhaka',
-      primaryExpertise: 'Civil / Structural / Water Resource Engineer',
-      selectedFocusAreas: ['Afforestation & Clean Water Units', 'Orphan Education & Tutoring'],
-      availability: 'Weekends Only',
-      joinedDate: 'March 2026'
-    },
-    {
-      volunteerId: 'ACT-VOL-2026-1035',
-      fullName: 'Tahmina Begum',
-      email: 'tahmina.ctg@example.com',
-      phone: '01911-XXXXXX',
-      district: 'Chattogram',
-      primaryExpertise: 'School Teacher / College Professor / Educator',
-      selectedFocusAreas: ['Orphan Education & Tutoring', 'Vocational Training & Livelihoods'],
-      availability: 'Flexible Weekdays',
-      joinedDate: 'March 2026'
-    }
-  ]);
+  // Recent volunteers registered in current session
+  const [recentCorps, setRecentCorps] = useState<VolunteerRegistration[]>([]);
 
   const toggleFocusArea = (id: string) => {
     if (selectedFocusAreas.includes(id)) {
@@ -385,7 +340,9 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
         {/* Highlight Stats / Units */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14 text-center">
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 block">1,420+</span>
+            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 block tabular-nums">
+              {volunteers.length.toLocaleString()}
+            </span>
             <span className="text-xs text-stone-600 font-medium">Registered Field Volunteers</span>
           </div>
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
@@ -393,7 +350,12 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
             <span className="text-xs text-stone-600 font-medium">Districts Covered in Bangladesh</span>
           </div>
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
-            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 block">280+</span>
+            <span className="font-serif text-2xl sm:text-3xl font-bold text-emerald-950 block tabular-nums">
+              {volunteers.filter((v) => {
+                const exp = (v.primaryExpertise || '').toLowerCase();
+                return exp.includes('doctor') || exp.includes('physician') || exp.includes('medical') || exp.includes('nurse');
+              }).length.toLocaleString()}
+            </span>
             <span className="text-xs text-stone-600 font-medium">Doctors & Medical Pros Enlisted</span>
           </div>
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200">
@@ -958,42 +920,54 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               </div>
 
-              <div className="space-y-3">
-                {(() => {
-                  const combined = [...recentCorps];
-                  const seen = new Set(combined.map((v) => v.volunteerId));
-                  for (const v of volunteers) {
-                    if (!seen.has(v.volunteerId)) {
-                      seen.add(v.volunteerId);
-                      combined.push(v);
-                    }
+              {(() => {
+                const combined = [...recentCorps];
+                const seen = new Set(combined.map((v) => v.volunteerId));
+                for (const v of volunteers) {
+                  if (!seen.has(v.volunteerId)) {
+                    seen.add(v.volunteerId);
+                    combined.push(v);
                   }
-                  return combined.slice(0, 4);
-                })().map((vol) => (
-                  <div key={vol.volunteerId} className="p-3 bg-stone-50 rounded-xl border border-stone-100 space-y-1">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <strong className="text-stone-900 font-sans">{vol.fullName}</strong>
-                      <span className="font-mono text-emerald-900 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
-                        {vol.district}
-                      </span>
+                }
+                const items = combined.slice(0, 4);
+                if (items.length === 0) {
+                  return (
+                    <div className="p-4 bg-stone-50 rounded-xl border border-dashed border-stone-200 text-center text-xs text-stone-500">
+                      No volunteer registrations yet. Submit the form to be the first enlisted volunteer.
                     </div>
-                    <div className="text-[11px] text-stone-600 truncate">
-                      {vol.primaryExpertise}
-                    </div>
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {vol.selectedFocusAreas.slice(0, 2).map((a, i) => (
-                        <span key={i} className="text-[9px] bg-white border border-stone-200 px-1.5 py-0.5 rounded text-stone-600">
-                          {a}
-                        </span>
-                      ))}
-                    </div>
+                  );
+                }
+                return (
+                  <div className="space-y-3">
+                    {items.map((vol) => (
+                      <div key={vol.volunteerId} className="p-3 bg-stone-50 rounded-xl border border-stone-100 space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <strong className="text-stone-900 font-sans">{vol.fullName}</strong>
+                          <span className="font-mono text-emerald-900 text-[10px] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
+                            {vol.district}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-stone-600 truncate">
+                          {vol.primaryExpertise}
+                        </div>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {vol.selectedFocusAreas.slice(0, 2).map((a, i) => (
+                            <span key={i} className="text-[9px] bg-white border border-stone-200 px-1.5 py-0.5 rounded text-stone-600">
+                              {a}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
 
               <div className="pt-2 text-center">
                 <span className="text-[11px] text-stone-500 italic">
-                  Join 1,420+ patriots serving Bangladesh.
+                  {volunteers.length === 0
+                    ? '0 registered volunteers — be the first to enlist.'
+                    : `${volunteers.length.toLocaleString()} registered volunteers serving Bangladesh.`}
                 </span>
               </div>
             </div>

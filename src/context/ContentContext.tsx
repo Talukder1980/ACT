@@ -142,8 +142,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     subtitle: "A 5-Storey Modern Living & Rehabilitation Complex in Habiganj, Sylhet",
     narrative: "Building a permanent sanctuary of security, healthcare, and education for 120 orphaned children and 60 destitute elderly widows with dignity.",
     targetBDT: 35000000,
-    raisedBDT: 18450000,
-    donorsCount: 482,
+    raisedBDT: 0,
+    donorsCount: 0,
     location: "Baniachong, Habiganj District, Sylhet",
     currentPhase: "Phase 2: Structural Roof & Internal Masonry",
     completionTarget: "December 2026",
@@ -340,6 +340,16 @@ export const ContentProvider: React.FC<{ children: ReactNode }> = ({ children })
           ...parsed.buildingProject,
           imageSrc: resolveAssetUrl(parsed.buildingProject?.imageSrc, IMAGES.buildingOrphanageWidows)
         };
+        const zeroTrackersMigrationKey = 'act_zero_content_trackers_v1_migrated';
+        if (!localStorage.getItem(zeroTrackersMigrationKey)) {
+          savedBuilding.raisedBDT = 0;
+          savedBuilding.donorsCount = 0;
+          for (const c of normalizedCampaigns) {
+            c.raisedBDT = 0;
+            c.donorsCount = 0;
+          }
+          localStorage.setItem(zeroTrackersMigrationKey, '1');
+        }
         return {
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
