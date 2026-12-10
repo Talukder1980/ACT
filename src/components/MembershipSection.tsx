@@ -595,22 +595,12 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                   </div>
 
                   {/* Right: Official Seal Behind Signature */}
-                  <div className="flex flex-col items-center sm:items-end justify-end gap-3">
+                  <div className="flex flex-col items-center sm:items-end justify-end">
                     <OfficialAuthorizationBlock
                       size="lg"
                       signerName="Sanower Hossain Talukder"
                       signerTitle="President, Board of Trustees"
                     />
-
-                    <div className="text-center sm:text-right pt-1">
-                      <div className="font-serif italic text-xs sm:text-sm text-stone-800">
-                        Nurul Amin FCA
-                      </div>
-                      <div className="w-28 sm:ml-auto border-b border-stone-400 pt-0.5" />
-                      <div className="text-[9px] font-semibold uppercase tracking-wider text-stone-500 mt-0.5">
-                        Secretary General & Trustee
-                      </div>
-                    </div>
                   </div>
 
                 </div>
