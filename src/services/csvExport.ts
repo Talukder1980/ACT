@@ -185,7 +185,7 @@ export function exportSubscribersToCsv(subscribers: SubscriberRecord[]): string 
   return [arrayToCsvRow(headers), ...rows.map(arrayToCsvRow)].join('\r\n');
 }
 
-// 6. 16 Core Action Pillars CSV
+// 6. 19 Core Action Pillars CSV
 export function exportPillarsToCsv(pillars: Pillar[]): string {
   const headers = ['Pillar ID', 'Title', 'Category', 'Summary', 'Impact Metrics', 'Detailed Description'];
   const rows = pillars.map(p => [

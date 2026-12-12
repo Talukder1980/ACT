@@ -57,13 +57,26 @@ export default function App() {
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(0);
 
   useEffect(() => {
-    const syncHash = () => {
+    const syncLocation = () => {
       if (window.location.hash === '#about-us') {
         setActivePage('about');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setActivePage('home');
+        const targetId = window.location.hash.replace(/^#/, '');
+        if (targetId) {
+          window.setTimeout(() => {
+            document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+          }, 60);
+        }
       }
     };
-    window.addEventListener('hashchange', syncHash);
-    return () => window.removeEventListener('hashchange', syncHash);
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+    };
   }, []);
 
   const handleOpenQr = () => {
@@ -82,7 +95,7 @@ export default function App() {
   const handleOpenAboutPage = () => {
     setActivePage('about');
     if (window.location.hash !== '#about-us') {
-      window.history.replaceState(null, '', '#about-us');
+      window.history.pushState(null, '', '#about-us');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -94,8 +107,8 @@ export default function App() {
     }
     if (activePage !== 'home') {
       setActivePage('home');
-      if (window.location.hash === '#about-us') {
-        window.history.replaceState(null, '', `#${id}`);
+      if (window.location.hash !== `#${id}`) {
+        window.history.pushState(null, '', `#${id}`);
       }
       window.setTimeout(() => {
         const el = document.getElementById(id);
@@ -114,7 +127,9 @@ export default function App() {
   const handleBackHome = (targetSectionId?: string) => {
     setActivePage('home');
     if (targetSectionId) {
-      window.history.replaceState(null, '', `#${targetSectionId}`);
+      if (window.location.hash !== `#${targetSectionId}`) {
+        window.history.pushState(null, '', `#${targetSectionId}`);
+      }
       window.setTimeout(() => {
         const el = document.getElementById(targetSectionId);
         if (el) {
@@ -122,7 +137,9 @@ export default function App() {
         }
       }, 60);
     } else {
-      window.history.replaceState(null, '', window.location.pathname);
+      if (window.location.hash) {
+        window.history.pushState(null, '', window.location.pathname + window.location.search);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };

@@ -49,6 +49,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare:
   
   // Submission & Dispatch state
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [dispatchStage, setDispatchStage] = useState<string>('');
   
   // Generated Certificate state
@@ -68,6 +69,7 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare:
   const handleOpenPurchase = (tier: GiftCardTier) => {
     setSelectedTier(tier);
     setSelectedCauseOverride('');
+    setFormError(null);
     setActiveCertificate(null);
     setResendStatus('idle');
     setResendEmailAddress('');
@@ -76,9 +78,17 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare:
 
   const handleCompletePurchase = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!purchaserName.trim() || !purchaserEmail.trim()) return;
-    if ((deliveryOption === 'recipient' || deliveryOption === 'both') && (!recipientName.trim() || !recipientEmail.trim())) return;
+    if (isSubmitting) return;
+    if (!purchaserName.trim() || !purchaserEmail.trim() || !purchaserEmail.includes('@')) {
+      setFormError('Please enter your full name and a valid email address.');
+      return;
+    }
+    if ((deliveryOption === 'recipient' || deliveryOption === 'both') && (!recipientName.trim() || !recipientEmail.trim() || !recipientEmail.includes('@'))) {
+      setFormError('Please enter the recipient name and a valid recipient email address.');
+      return;
+    }
 
+    setFormError(null);
     setIsSubmitting(true);
     setDispatchStage('Securing philanthropic transaction token...');
 
@@ -935,6 +945,12 @@ export const GiftCardsSection: React.FC<GiftCardsSectionProps> = ({ onOpenShare:
                       <span className="text-[10px] text-stone-500">Zero Administrative Cut</span>
                     </div>
                   </div>
+
+                  {formError && (
+                    <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800">
+                      {formError}
+                    </div>
+                  )}
 
                   {/* Submit Button */}
                   <button

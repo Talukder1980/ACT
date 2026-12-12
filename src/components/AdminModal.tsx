@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   X, 
   RotateCcw, 
@@ -175,11 +175,27 @@ export const AdminModal: React.FC = () => {
     beneficiaryImpact: '250 Beneficiaries'
   });
 
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   if (!isAdminPanelOpen) return null;
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, 3000);
   };
 
   const handleExport = () => {
@@ -1266,6 +1282,18 @@ export const AdminModal: React.FC = () => {
                           if (!newCampaign.title.trim()) return;
                           addCampaign(newCampaign);
                           setIsAddingCampaign(false);
+                          setNewCampaign({
+                            id: `camp-${Date.now()}`,
+                            title: '',
+                            category: 'Relief Drive',
+                            description: '',
+                            targetBDT: 1000000,
+                            raisedBDT: 0,
+                            donorsCount: 0,
+                            image: IMAGES.projectWinterPovertyAid,
+                            beneficiaries: '500 Families',
+                            urgency: 'High'
+                          });
                           showToast('New campaign added!');
                         }}
                         className="px-4 py-1.5 bg-emerald-800 text-white text-xs font-bold rounded-lg"
@@ -1485,6 +1513,17 @@ export const AdminModal: React.FC = () => {
                           if (!newNotice.title.trim()) return;
                           addNotice(newNotice);
                           setIsAddingNotice(false);
+                          setNewNotice({
+                            id: `not-${Date.now()}`,
+                            refNo: `ACT/GEN/2026/${Math.floor(100 + Math.random() * 900)}`,
+                            date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                            title: '',
+                            category: 'Circular',
+                            isUrgent: false,
+                            excerpt: '',
+                            content: '',
+                            signatory: 'Chairman, Board of Trustees'
+                          });
                           showToast('Notice published successfully!');
                         }}
                         className="px-4 py-1.5 bg-emerald-800 text-white text-xs font-bold rounded-lg"
@@ -1778,6 +1817,16 @@ export const AdminModal: React.FC = () => {
                           if (!newPhoto.title.trim()) return;
                           addGalleryPhoto(newPhoto);
                           setIsAddingPhoto(false);
+                          setNewPhoto({
+                            id: `gal-${Date.now()}`,
+                            title: '',
+                            category: 'Education',
+                            location: 'Sylhet, Bangladesh',
+                            date: 'April 2026',
+                            imageSrc: IMAGES.heroCommunityEmpowerment,
+                            caption: '',
+                            beneficiaryImpact: '250 Beneficiaries'
+                          });
                           showToast('Photo added to gallery!');
                         }}
                         className="px-4 py-1.5 bg-emerald-800 text-white text-xs font-bold rounded-lg"
@@ -2624,7 +2673,7 @@ export const AdminModal: React.FC = () => {
                         { name: 'Volunteer_Corps', count: `${volunteers.length} volunteers` },
                         { name: 'Gift_Certificates', count: `${giftCards.length} cards` },
                         { name: 'Newsletter_Subscribers', count: `${subscribers.length} emails` },
-                        { name: 'Trust_16_Pillars', count: `${content.pillars.length} pillars` },
+                        { name: 'Trust_19_Pillars', count: `${content.pillars.length} pillars` },
                         { name: 'Relief_Campaigns', count: `${content.campaigns.length} drives` },
                         { name: 'Official_Notices', count: `${content.notices.length} notices` },
                         { name: 'Trust_Settings', count: '15 keys' },

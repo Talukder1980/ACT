@@ -20,8 +20,15 @@ export const Hero: React.FC<HeroProps> = ({
   const [heroQrUrl, setHeroQrUrl] = useState<string>('');
 
   useEffect(() => {
+    let active = true;
     generateQrDataUrl('https://afzalcharitabletrust.org/join?ref=hero_qr', 160)
-      .then(url => setHeroQrUrl(url));
+      .then((url) => {
+        if (active) setHeroQrUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const hero = content.hero;

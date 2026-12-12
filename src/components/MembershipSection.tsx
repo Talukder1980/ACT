@@ -39,6 +39,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
   });
 
   const [isProcessing, setIsProcessing] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [currentMember, setCurrentMember] = useState<MemberRecord | null>(null);
   const [certificateQrUrl, setCertificateQrUrl] = useState<string>('');
   
@@ -54,16 +55,44 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
 
   // Load QR whenever current member changes
   useEffect(() => {
-    if (currentMember) {
-      const verifyPayload = `https://afzalcharitabletrust.org/verify?id=${currentMember.memberId}&cert=${currentMember.certificateSerial}`;
-      generateQrDataUrl(verifyPayload, 180).then(url => setCertificateQrUrl(url));
+    if (!currentMember) {
+      setCertificateQrUrl('');
+      return;
     }
+    let active = true;
+    const verifyPayload = `https://afzalcharitabletrust.org/verify?id=${currentMember.memberId}&cert=${currentMember.certificateSerial}`;
+    generateQrDataUrl(verifyPayload, 180)
+      .then((url) => {
+        if (active) setCertificateQrUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [currentMember]);
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.email || !formData.phone) return;
+    if (isProcessing) return;
 
+    const cleanName = formData.fullName.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanPhone = formData.phone.trim();
+
+    if (cleanName.length < 2) {
+      setFormError('Please enter your full legal name (at least 2 characters).');
+      return;
+    }
+    if (cleanEmail.length < 5 || !cleanEmail.includes('@')) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+    if (cleanPhone.length < 6) {
+      setFormError('Please enter a valid mobile phone number (at least 6 digits).');
+      return;
+    }
+
+    setFormError(null);
     setIsProcessing(true);
     let memberId = 'ACT-MEM-2026-001';
     let certificateSerial = 'CERT-BD-ACT-001';
@@ -72,16 +101,17 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
       memberId = nextIds.memberId;
       certificateSerial = nextIds.certificateSerial;
     } catch {
+      setFormError('Unable to allocate a new member ID. Please try again.');
       setIsProcessing(false);
       return;
     }
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       const newMember: MemberRecord = {
         memberId,
-        fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim(),
+        fullName: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
         district: formData.district,
         occupation: formData.occupation.trim() || 'Philanthropic Member',
         bloodGroup: formData.bloodGroup,
@@ -95,8 +125,18 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
 
       setMembersRegistry(prev => [newMember, ...prev]);
       setCurrentMember(newMember);
-      // Persist to separate operational database and Google Sheet sync queue
-      addMemberRecord(newMember);
+      addMemberRecord(newMember).then((resolved) => {
+        if (resolved.memberId !== newMember.memberId || resolved.certificateSerial !== newMember.certificateSerial) {
+          setMembersRegistry(prev =>
+            prev.map(m =>
+              m.memberId === newMember.memberId ? resolved : m
+            )
+          );
+          setCurrentMember(prev =>
+            prev && prev.memberId === newMember.memberId ? resolved : prev
+          );
+        }
+      });
       setIsProcessing(false);
       setActiveTab('certificate');
 
@@ -419,6 +459,13 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({ onOpenShar
                       <strong>Official Verification Note:</strong> Supporters will send their gift and membership subscriptions through this website only.
                     </span>
                   </div>
+
+                  {formError && (
+                    <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 flex items-center gap-2 mb-3">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>{formError}</span>
+                    </div>
+                  )}
 
                   <button
                     type="submit"

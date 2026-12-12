@@ -40,7 +40,7 @@ interface VolunteerSectionProps {
 
 export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare }) => {
   const { addVolunteerRecord, volunteers, getNextVolunteerId } = useContent();
-  // 16 Core Areas of Action (Trust Pillars)
+  // 19 Core Areas of Action (Trust Pillars)
   const FOCUS_AREAS = [
     {
       id: 'education-scholarships',
@@ -225,6 +225,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
   const [motivationNote, setMotivationNote] = useState('');
   const [agreedToCharter, setAgreedToCharter] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Issued Pass
   const [issuedVolunteer, setIssuedVolunteer] = useState<VolunteerRegistration | null>(null);
@@ -235,8 +236,15 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
   const [showFlyerModal, setShowFlyerModal] = useState<boolean>(false);
 
   useEffect(() => {
+    let active = true;
     generateQrDataUrl('https://afzalcharitabletrust.org/#volunteer', 280)
-      .then(url => setSignupQrUrl(url));
+      .then((url) => {
+        if (active) setSignupQrUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Recent volunteers registered in current session
@@ -254,8 +262,30 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !email || !phone || !agreedToCharter) return;
+    if (isSubmitting) return;
 
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim();
+    const cleanPhone = phone.trim();
+
+    if (cleanName.length < 2) {
+      setFormError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+    if (cleanEmail.length < 5 || !cleanEmail.includes('@')) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+    if (cleanPhone.length < 6) {
+      setFormError('Please enter a valid mobile phone number (at least 6 digits).');
+      return;
+    }
+    if (!agreedToCharter || selectedFocusAreas.length === 0) {
+      setFormError('Please select at least one focus area and accept the Humanitarian Charter.');
+      return;
+    }
+
+    setFormError(null);
     setIsSubmitting(true);
     const volId = getNextVolunteerId();
     let qr = '';
@@ -270,12 +300,12 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
       return found ? found.label : id;
     });
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       const newVolunteer: VolunteerRegistration = {
         volunteerId: volId,
-        fullName: fullName.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
+        fullName: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
         district,
         primaryExpertise,
         secondarySkills: secondarySkills.trim() || undefined,
@@ -288,8 +318,25 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
       setRecentCorps(prev => [newVolunteer, ...prev]);
       setVolunteerQrUrl(qr);
       setIssuedVolunteer(newVolunteer);
-      // Persist to separate operational database and Google Sheet sync queue
-      addVolunteerRecord(newVolunteer);
+      addVolunteerRecord(newVolunteer).then(async (resolved) => {
+        if (resolved.volunteerId !== newVolunteer.volunteerId) {
+          setRecentCorps(prev =>
+            prev.map(v => v.volunteerId === newVolunteer.volunteerId ? resolved : v)
+          );
+          setIssuedVolunteer(prev =>
+            prev && prev.volunteerId === newVolunteer.volunteerId ? resolved : prev
+          );
+          try {
+            const updatedQr = await generateQrDataUrl(
+              `https://afzalcharitabletrust.org/volunteer/verify/${resolved.volunteerId}`,
+              160
+            );
+            setVolunteerQrUrl(updatedQr);
+          } catch {
+            // keep existing QR fallback
+          }
+        }
+      });
       setIsSubmitting(false);
 
       try {
@@ -306,6 +353,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
 
   const handleResetForm = () => {
     setIssuedVolunteer(null);
+    setFormError(null);
     setFullName('');
     setEmail('');
     setPhone('');
@@ -635,7 +683,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                   </div>
                 </div>
 
-                {/* 3. 16 Core Areas of Action in Volunteer Enlistment Dossier */}
+                {/* 3. 19 Core Areas of Action in Volunteer Enlistment Dossier */}
                 <div className="space-y-4 pt-2 border-t border-stone-200">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-900">
@@ -693,7 +741,7 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                     })}
                   </div>
 
-                  {/* 16 Core Pillars Grid */}
+                  {/* 19 Core Pillars Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-1">
                     {FOCUS_AREAS
                       .filter(area => pillarFilter === 'All' || area.category === pillarFilter)
@@ -809,6 +857,13 @@ export const VolunteerSection: React.FC<VolunteerSectionProps> = ({ onOpenShare 
                     <strong>Official Direct Portal:</strong> Supporters will submit their volunteer registration through this website only. No third-party agencies are authorized.
                   </span>
                 </div>
+
+                {formError && (
+                  <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>{formError}</span>
+                  </div>
+                )}
 
                 {/* Submit Button */}
                 <button

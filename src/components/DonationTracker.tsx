@@ -50,6 +50,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
   const [payMethod, setPayMethod] = useState<string>('bKash');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [receiptData, setReceiptData] = useState<{
     receiptNo: string;
     date: string;
@@ -68,6 +69,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
 
   const handleDonateClick = (campaign: Campaign) => {
     setActiveCampaignForDonation(campaign);
+    setFormError(null);
     setReceiptData(null);
   };
 
@@ -75,6 +77,7 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
     if (!campaigns.length) return;
     setDonationAmount(amountBDT);
     setCustomAmount(amountBDT.toString());
+    setFormError(null);
     setActiveCampaignForDonation(campaigns[0]);
     setReceiptData(null);
   };
@@ -122,11 +125,15 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
 
   const handleProcessDonation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeCampaignForDonation) return;
+    if (!activeCampaignForDonation || isSubmitting) return;
 
-    const finalAmount = customAmount ? parseInt(customAmount, 10) : donationAmount;
-    if (!finalAmount || finalAmount <= 0) return;
+    const finalAmount = customAmount.trim() !== '' ? parseInt(customAmount, 10) : donationAmount;
+    if (!Number.isFinite(finalAmount) || finalAmount < 1) {
+      setFormError('Please enter a valid contribution amount of at least ৳1 BDT.');
+      return;
+    }
 
+    setFormError(null);
     setIsSubmitting(true);
 
     const receiptNo = getNextDonationReceiptNo();
@@ -586,9 +593,14 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
                   <div className="mt-2.5">
                     <input
                       type="number"
+                      min={1}
+                      step={1}
                       placeholder="Or enter custom amount in ৳ BDT..."
                       value={customAmount}
-                      onChange={(e) => setCustomAmount(e.target.value)}
+                      onChange={(e) => {
+                        setCustomAmount(e.target.value);
+                        if (formError) setFormError(null);
+                      }}
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-700"
                     />
                   </div>
@@ -682,6 +694,12 @@ export const DonationTracker: React.FC<DonationTrackerProps> = ({
                       <strong>Official Direct Gateway:</strong> Supporters will send their gift and donations through this website only. Tax-exemption receipts are issued immediately.
                     </span>
                   </div>
+
+                  {formError && (
+                    <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 mb-3">
+                      {formError}
+                    </div>
+                  )}
 
                   <button
                     type="submit"

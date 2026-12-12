@@ -33,7 +33,7 @@ export const SHEETS_TABS = [
   'Volunteer_Corps',
   'Gift_Certificates',
   'Newsletter_Subscribers',
-  'Trust_16_Pillars',
+  'Trust_19_Pillars',
   'Relief_Campaigns',
   'Official_Notices',
   'Trust_Settings'
@@ -173,7 +173,7 @@ export async function syncAllDataToGoogleSheets(
     ])
   ];
 
-  // 6. 16 Core Pillars
+  // 6. 19 Core Pillars
   const pillarValues = [
     ['Pillar ID', 'Title', 'Category', 'Impact Metrics', 'Summary', 'Narrative Description'],
     ...payload.pillars.map(p => [
@@ -241,7 +241,7 @@ export async function syncAllDataToGoogleSheets(
     { range: 'Volunteer_Corps!A1', values: volunteerValues },
     { range: 'Gift_Certificates!A1', values: giftCardValues },
     { range: 'Newsletter_Subscribers!A1', values: subscriberValues },
-    { range: 'Trust_16_Pillars!A1', values: pillarValues },
+    { range: 'Trust_19_Pillars!A1', values: pillarValues },
     { range: 'Relief_Campaigns!A1', values: campaignValues },
     { range: 'Official_Notices!A1', values: noticeValues },
     { range: 'Trust_Settings!A1', values: settingsValues }

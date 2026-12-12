@@ -121,6 +121,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
   const [personalMessage, setPersonalMessage] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Issued Certificate State
   const [issuedCertificate, setIssuedCertificate] = useState<BuildingGiftRecord | null>(null);
@@ -138,15 +139,34 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
 
   const handleOpenGiftModal = (tier?: BuildingGiftTier) => {
     if (tier) setSelectedTier(tier);
+    setFormError(null);
     setIssuedCertificate(null);
     setIsGiftModalOpen(true);
   };
 
   const handleCompleteGift = async (e: React.FormEvent) => {
     e.preventDefault();
-    const finalAmountBDT = customAmountBDT ? parseInt(customAmountBDT, 10) : selectedTier.amountBDT;
-    if (!finalAmountBDT || finalAmountBDT <= 0) return;
+    if (isSubmitting) return;
 
+    const finalAmountBDT = customAmountBDT.trim() !== '' ? parseInt(customAmountBDT, 10) : selectedTier.amountBDT;
+    if (!Number.isFinite(finalAmountBDT) || finalAmountBDT < 1) {
+      setFormError('Please enter a valid gift amount of at least ৳1 BDT.');
+      return;
+    }
+    if (!honoreeName.trim()) {
+      setFormError('Please enter the name of the honoree or loved one.');
+      return;
+    }
+    if (!isAnonymous && !donorName.trim()) {
+      setFormError('Please enter your name or select the anonymous option.');
+      return;
+    }
+    if (donorEmail.trim().length < 5 || !donorEmail.includes('@')) {
+      setFormError('Please enter a valid email address for your digital certificate.');
+      return;
+    }
+
+    setFormError(null);
     setIsSubmitting(true);
     const certNo = getNextBuildingCertNo();
     let qr = '';
@@ -721,9 +741,14 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
                   <div className="mt-2.5">
                     <input
                       type="number"
+                      min={1}
+                      step={1}
                       placeholder="Or enter custom gift amount in ৳ BDT..."
                       value={customAmountBDT}
-                      onChange={(e) => setCustomAmountBDT(e.target.value)}
+                      onChange={(e) => {
+                        setCustomAmountBDT(e.target.value);
+                        if (formError) setFormError(null);
+                      }}
                       className="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-xs sm:text-sm text-stone-900 focus:bg-white focus:outline-none focus:border-emerald-700"
                     />
                   </div>
@@ -777,7 +802,7 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
                       </label>
                       <input
                         type="text"
-                        required
+                        required={!isAnonymous}
                         disabled={isAnonymous}
                         placeholder="e.g. Engr. Asadullah"
                         value={donorName}
@@ -836,6 +861,12 @@ export const OrphanageWidowsBuildingSection: React.FC<OrphanageWidowsBuildingSec
                       <strong>Important Notice:</strong> Supporters will send their gift through this website only. Dedication certificates are generated immediately through this official channel.
                     </span>
                   </div>
+
+                  {formError && (
+                    <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-xs text-rose-800 mb-3">
+                      {formError}
+                    </div>
+                  )}
 
                   <button
                     type="submit"

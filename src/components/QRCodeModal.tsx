@@ -37,9 +37,16 @@ export const QRCodeModal: React.FC<QRCodeModalProps> = ({
   const activeUrl = targetUrl || getUrlForType(selectedType);
 
   useEffect(() => {
-    if (isOpen) {
-      generateQrDataUrl(activeUrl, 320).then(url => setQrSrc(url));
-    }
+    if (!isOpen) return;
+    let active = true;
+    generateQrDataUrl(activeUrl, 320)
+      .then((url) => {
+        if (active) setQrSrc(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [isOpen, activeUrl]);
 
   if (!isOpen) return null;
